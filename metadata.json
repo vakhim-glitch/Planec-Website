@@ -1,0 +1,10 @@
+{
+  "name": "Remix Remix PLANEC CO., LTD - IT \u0026 Engineering Solutions \u0026 Shop",
+  "description": "Official corporate and e-commerce-lite portal for PLANEC CO., LTD in Phnom Penh, Cambodia. Featuring structured cabling, network switches, racks, professional testers, 3D product visualization, and instant RFQ quotation to Telegram.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

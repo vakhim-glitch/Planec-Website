@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <g transform="translate(40,0)">
+    <rect x="8" y="13" width="36" height="34" rx="6" fill="#005596"/>
+    <path d="M18 22v16M34 22v16M18 30h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <text x="54" y="39" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="28" fill="#005596" letter-spacing="2">HID</text>
+  </g>
+</svg>

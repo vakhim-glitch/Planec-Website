@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" fill="none">
+  <g transform="translate(12,10)">
+    <polygon points="20,6 32,37 19,32" fill="#D92626"/>
+    <path d="M8,16 C18,12 31,15 36,23 C39,28 36,36 27,39 C15,43 5,36 4,27 C3,21 6,17 11,15" stroke="#111827" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="58" y="41" font-family="'Inter',system-ui,sans-serif" font-weight="900" font-size="23" fill="#111827" letter-spacing="1.2">SIEMON</text>
+  <text x="168" y="29" font-family="'Inter',system-ui,sans-serif" font-weight="700" font-size="8" fill="#111827">™</text>
+</svg>

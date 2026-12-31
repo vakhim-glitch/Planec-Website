@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <circle cx="20" cy="30" r="13" fill="#0F172A"/>
+  <path d="M13 30l4.5 4.5 9.5-9.5" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40" y="37" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="22" fill="#0F172A" letter-spacing="0.5">Softing</text>
+</svg>

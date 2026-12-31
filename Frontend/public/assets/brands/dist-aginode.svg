@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 64" fill="none">
+  <g transform="translate(14,13)">
+    <rect x="0" y="0" width="38" height="38" rx="19" fill="#FF5500"/>
+    <path d="M23 19c0 3.2-2.2 5.6-5.2 5.6-3.1 0-5.4-2.4-5.4-5.6s2.3-5.6 5.4-5.6c3 0 5.2 2.4 5.2 5.6zm5.5 11.5V19c0-6.2-4.6-10.8-10.8-10.8-6.4 0-11 4.7-11 10.8s4.6 10.8 11 10.8c2.6 0 4.8-.8 6.4-2.2l.4 2.9h4z" fill="#FFFFFF"/>
+  </g>
+  <text x="60" y="42" font-family="'Inter',system-ui,sans-serif" font-weight="800" font-size="28" fill="#0B3B49" letter-spacing="-0.8">aginode</text>
+</svg>

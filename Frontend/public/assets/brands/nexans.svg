@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <g transform="translate(34,0)">
+    <rect x="4" y="10" width="8" height="40" rx="2" fill="#DC2626"/>
+    <text x="20" y="39" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="28" fill="#0F172A" letter-spacing="-0.5">Nexans</text>
+  </g>
+</svg>
