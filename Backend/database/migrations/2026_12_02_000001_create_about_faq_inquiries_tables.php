@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('company_profiles')) {
+        if (! Schema::hasTable('company_profiles')) {
             Schema::create('company_profiles', function (Blueprint $table) {
                 $table->id();
                 $table->string('company_name', 180)->default('PLANEC Co., Ltd');
@@ -42,7 +42,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('company_milestones')) {
+        if (! Schema::hasTable('company_milestones')) {
             Schema::create('company_milestones', function (Blueprint $table) {
                 $table->id();
                 $table->string('label', 60);
@@ -55,7 +55,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('company_values')) {
+        if (! Schema::hasTable('company_values')) {
             Schema::create('company_values', function (Blueprint $table) {
                 $table->id();
                 $table->string('title', 120);
@@ -67,7 +67,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('company_strengths')) {
+        if (! Schema::hasTable('company_strengths')) {
             Schema::create('company_strengths', function (Blueprint $table) {
                 $table->id();
                 $table->string('title', 150);
@@ -79,7 +79,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('company_industries')) {
+        if (! Schema::hasTable('company_industries')) {
             Schema::create('company_industries', function (Blueprint $table) {
                 $table->id();
                 $table->string('slug', 120)->unique();
@@ -93,7 +93,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('faq_categories')) {
+        if (! Schema::hasTable('faq_categories')) {
             Schema::create('faq_categories', function (Blueprint $table) {
                 $table->id();
                 $table->string('slug', 100)->unique();
@@ -106,7 +106,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('faqs')) {
+        if (! Schema::hasTable('faqs')) {
             Schema::create('faqs', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('faq_category_id')->constrained('faq_categories')->cascadeOnDelete();
@@ -120,7 +120,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('contact_inquiries')) {
+        if (! Schema::hasTable('contact_inquiries')) {
             Schema::create('contact_inquiries', function (Blueprint $table) {
                 $table->id();
                 $table->string('reference_code', 40)->unique();

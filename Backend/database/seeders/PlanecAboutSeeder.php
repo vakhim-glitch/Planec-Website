@@ -208,7 +208,7 @@ class PlanecAboutSeeder extends Seeder
 
         foreach ($faqs as $item) {
             $categoryId = $categoryMap[$item['cat']] ?? null;
-            if (!$categoryId) {
+            if (! $categoryId) {
                 continue;
             }
             Faq::updateOrCreate(

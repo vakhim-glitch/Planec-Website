@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
@@ -14,13 +13,15 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\SolutionProjectController;
 use App\Http\Controllers\TelegramController;
+use App\Models\Product;
+use Illuminate\Support\Facades\Route;
 
 $registerPlanecRoutes = function () {
     // Health check (minimal non-sensitive metadata)
     Route::get('/health', fn () => response()->json([
         'status' => 'ok',
         'service' => 'PLANEC Co., Ltd. Laravel API',
-        'products_count' => \App\Models\Product::count(),
+        'products_count' => Product::count(),
     ]));
 
     // Authentication (Sanctum) with brute-force & registration rate limiting
@@ -161,7 +162,7 @@ $registerPlanecRoutes = function () {
         });
 
         // Admin & Staff Solution Project Showcase Management
-        Route::middleware(['role:admin,staff,super_admin'])->group(function () {
+        Route::middleware(['role:admin,sales,accountant'])->group(function () {
             Route::post('/admin/solution-categories', [SolutionProjectController::class, 'storeCategory']);
             Route::put('/admin/solution-categories/{id}', [SolutionProjectController::class, 'updateCategory']);
             Route::delete('/admin/solution-categories/{id}', [SolutionProjectController::class, 'destroyCategory']);

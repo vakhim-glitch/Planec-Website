@@ -394,7 +394,7 @@ class PlanecSolutionsSeeder extends Seeder
             foreach ($brands as $idx => $brand) {
                 $brandSync[$brand->id] = ['display_order' => $idx + 1];
             }
-            if (!empty($brandSync)) {
+            if (! empty($brandSync)) {
                 $solution->brands()->syncWithoutDetaching($brandSync);
             }
 
@@ -407,7 +407,7 @@ class PlanecSolutionsSeeder extends Seeder
             foreach ($products as $idx => $prod) {
                 $productSync[$prod->id] = ['display_order' => $idx + 1];
             }
-            if (!empty($productSync)) {
+            if (! empty($productSync)) {
                 $solution->products()->syncWithoutDetaching($productSync);
             }
         }

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('solutions')) {
+        if (! Schema::hasTable('solutions')) {
             Schema::create('solutions', function (Blueprint $table) {
                 $table->id();
                 $table->string('slug')->unique();
@@ -34,7 +34,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_categories')) {
+        if (! Schema::hasTable('solution_categories')) {
             Schema::create('solution_categories', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -51,7 +51,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_products')) {
+        if (! Schema::hasTable('solution_products')) {
             Schema::create('solution_products', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -64,7 +64,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_brands')) {
+        if (! Schema::hasTable('solution_brands')) {
             Schema::create('solution_brands', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -76,7 +76,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_documents')) {
+        if (! Schema::hasTable('solution_documents')) {
             Schema::create('solution_documents', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -93,7 +93,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_applications')) {
+        if (! Schema::hasTable('solution_applications')) {
             Schema::create('solution_applications', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -106,7 +106,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_components')) {
+        if (! Schema::hasTable('solution_components')) {
             Schema::create('solution_components', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -120,7 +120,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_relations')) {
+        if (! Schema::hasTable('solution_relations')) {
             Schema::create('solution_relations', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('solution_id')->constrained('solutions')->cascadeOnDelete();
@@ -131,7 +131,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('solution_settings')) {
+        if (! Schema::hasTable('solution_settings')) {
             Schema::create('solution_settings', function (Blueprint $table) {
                 $table->id();
                 $table->string('key')->unique();

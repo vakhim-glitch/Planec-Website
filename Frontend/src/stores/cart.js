@@ -294,7 +294,7 @@ export const useCartStore = defineStore('cart', () => {
         })),
       };
 
-      const isOnline = catalog.backendOnline === null ? await catalog.ensureBackendChecked() : catalog.backendOnline;
+      const isOnline = await catalog.ensureBackendChecked({ force: true });
       if (isOnline) {
         try {
           const res = await quotationApi.submit(payload);
@@ -325,9 +325,16 @@ export const useCartStore = defineStore('cart', () => {
               created.telegramMessageId = tgResult.telegramMessageId;
             }
           }
+          catalog.markBackendOnline(true);
           persistLastQuotation(created);
           prependStoredQuotation(created);
           clear();
+          try {
+            const notifications = useNotificationsStore();
+            await notifications.syncFromBackend({ isStaff: auth.isStaff, force: true });
+          } catch {
+            // Non-blocking notification sync
+          }
           return { ok: true, quotation: created, telegramSent: Boolean(created?.telegramSent) };
         } catch (err) {
           if (!isBackendOfflineError(err)) {
@@ -339,7 +346,7 @@ export const useCartStore = defineStore('cart', () => {
               error: firstValidation || err?.response?.data?.message || 'Failed to submit quotation.',
             };
           }
-          catalog.backendOnline = false;
+          catalog.markBackendOnline(false);
         }
       }
 

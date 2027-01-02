@@ -18,6 +18,7 @@ class AuthController extends Controller
             'phone' => ['nullable', 'string', 'max:60'],
             'telegram_phone' => ['nullable', 'string', 'max:60'],
             'company' => ['nullable', 'string', 'max:180'],
+            'address' => ['nullable', 'string', 'max:500'],
             'telegram_username' => ['nullable', 'string', 'max:100'],
             'is_reseller' => ['sometimes', 'boolean'],
         ]);
@@ -31,6 +32,7 @@ class AuthController extends Controller
             'phone' => $phone,
             'telegram_phone' => $validated['telegram_phone'] ?? $phone,
             'company' => $validated['company'] ?? '',
+            'address' => $validated['address'] ?? '',
             'telegram_username' => $validated['telegram_username'] ?? null,
             'role' => 'customer',
             // Reseller registrations wait for Admin or Staff approval before reseller pricing activates
@@ -57,7 +59,7 @@ class AuthController extends Controller
 
         $user = User::where('email', strtolower($validated['email']))->first();
 
-        if (!$user || !Hash::check($validated['password'], $user->password)) {
+        if (! $user || ! Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['Invalid email or password.'],
             ]);

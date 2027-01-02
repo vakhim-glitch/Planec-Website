@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Log;
 class TelegramRoutingService
 {
     public const CUSTOMER_RESELLER = 'reseller';
+
     public const CUSTOMER_NUSER = 'nuser';
+
     public const CUSTOMER_UNKNOWN = 'unknown';
 
     public const ALL_DESTINATIONS = [
@@ -111,12 +113,18 @@ class TelegramRoutingService
 
         $matched = '';
         foreach ($updates as $update) {
-            if (!is_array($update)) continue;
+            if (! is_array($update)) {
+                continue;
+            }
             foreach (['message', 'my_chat_member', 'channel_post', 'edited_message'] as $key) {
                 $chat = $update[$key]['chat'] ?? null;
-                if (!is_array($chat)) continue;
+                if (! is_array($chat)) {
+                    continue;
+                }
                 $type = strtolower((string) ($chat['type'] ?? ''));
-                if (!in_array($type, ['group', 'supergroup'], true)) continue;
+                if (! in_array($type, ['group', 'supergroup'], true)) {
+                    continue;
+                }
                 $title = strtolower(trim((string) ($chat['title'] ?? '')));
                 $id = trim((string) ($chat['id'] ?? ''));
                 if ($id !== '' && $title !== '' && $title === $targetName && preg_match('/^-\d+$/', $id)) {
@@ -162,7 +170,7 @@ class TelegramRoutingService
             return $clean;
         }
 
-        return str_repeat('*', strlen($clean) - 4) . substr($clean, -4);
+        return str_repeat('*', strlen($clean) - 4).substr($clean, -4);
     }
 
     /**
@@ -195,7 +203,7 @@ class TelegramRoutingService
             ];
         }
 
-        if (!preg_match('/^-\d+$/', $clean)) {
+        if (! preg_match('/^-\d+$/', $clean)) {
             return [
                 'valid' => false,
                 'error' => "{$envVar} must be a negative numeric group/supergroup chat ID (positive IDs target private user chats and are blocked).",
@@ -244,7 +252,7 @@ class TelegramRoutingService
         $chatId = $this->getChatId($destination);
         $validation = $this->validateChatId($chatId, $destination);
 
-        if (!$validation['valid'] && $botService->isEnabled() && $botService->hasBotToken()) {
+        if (! $validation['valid'] && $botService->isEnabled() && $botService->hasBotToken()) {
             $updates = $botService->getUpdates(80);
             if (($updates['ok'] ?? false) === true) {
                 $discovered = $this->discoverChatIdFromUpdates($destination, $updates['result'] ?? []);

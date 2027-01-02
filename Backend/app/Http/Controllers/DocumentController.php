@@ -35,10 +35,10 @@ class DocumentController extends Controller
             $search = trim((string) $request->query('q'));
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('original_filename', 'like', "%{$search}%")
-                  ->orWhereHas('product', fn ($pq) => $pq->where('part_number', 'like', "%{$search}%"))
-                  ->orWhereHas('brand', fn ($bq) => $bq->where('name', 'like', "%{$search}%"));
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('original_filename', 'like', "%{$search}%")
+                    ->orWhereHas('product', fn ($pq) => $pq->where('part_number', 'like', "%{$search}%"))
+                    ->orWhereHas('brand', fn ($bq) => $bq->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -70,7 +70,7 @@ class DocumentController extends Controller
         ]);
 
         $sourceUrl = isset($validated['source_url']) ? trim((string) $validated['source_url']) : null;
-        if ($sourceUrl !== null && $sourceUrl !== '' && !$this->isSafeSourceUrl($sourceUrl)) {
+        if ($sourceUrl !== null && $sourceUrl !== '' && ! $this->isSafeSourceUrl($sourceUrl)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Direct PDF link must be a valid https://, http://, or /assets/ URL.',
@@ -94,8 +94,8 @@ class DocumentController extends Controller
             $file = $request->file('file');
             $originalName = $file->getClientOriginalName();
             $slugBase = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'document';
-            $safeName = $slugBase . '-' . time() . '-' . Str::random(6) . '.pdf';
-            $path = $file->storeAs('documents/' . $brandId, $safeName, 'local');
+            $safeName = $slugBase.'-'.time().'-'.Str::random(6).'.pdf';
+            $path = $file->storeAs('documents/'.$brandId, $safeName, 'local');
             $fileSize = $file->getSize();
         }
 
@@ -152,13 +152,13 @@ class DocumentController extends Controller
                 $product = $this->resolveProduct(null, $inferredPart);
 
                 $slugBase = Str::slug($rawBase) ?: 'document';
-                $safeName = $slugBase . '-' . time() . '-' . Str::random(6) . '.pdf';
-                $path = $file->storeAs('documents/' . $brandId, $safeName, 'local');
+                $safeName = $slugBase.'-'.time().'-'.Str::random(6).'.pdf';
+                $path = $file->storeAs('documents/'.$brandId, $safeName, 'local');
 
                 $doc = Document::create([
                     'brand_id' => $brandId,
                     'product_id' => $product?->id,
-                    'title' => ($inferredPart !== '' ? $inferredPart : $rawBase) . " {$docType}",
+                    'title' => ($inferredPart !== '' ? $inferredPart : $rawBase)." {$docType}",
                     'description' => $inferredPart !== '' ? "Part Number: {$inferredPart}" : null,
                     'document_type' => $docType,
                     'file_path' => $path,
@@ -188,8 +188,9 @@ class DocumentController extends Controller
                 $url = trim((string) ($item['source_url'] ?? ''));
                 $partNumber = trim((string) ($item['part_number'] ?? ''));
 
-                if (!$this->isSafeSourceUrl($url)) {
-                    $errors[] = "Item #" . ($idx + 1) . " ({$partNumber}): Unsafe or invalid PDF URL.";
+                if (! $this->isSafeSourceUrl($url)) {
+                    $errors[] = 'Item #'.($idx + 1)." ({$partNumber}): Unsafe or invalid PDF URL.";
+
                     continue;
                 }
 
@@ -251,7 +252,7 @@ class DocumentController extends Controller
 
         if (array_key_exists('source_url', $validated)) {
             $sourceUrl = trim((string) ($validated['source_url'] ?? ''));
-            if ($sourceUrl !== '' && !$this->isSafeSourceUrl($sourceUrl)) {
+            if ($sourceUrl !== '' && ! $this->isSafeSourceUrl($sourceUrl)) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Direct PDF link must be a valid https://, http://, or /assets/ URL.',
@@ -260,15 +261,15 @@ class DocumentController extends Controller
             $document->source_url = $sourceUrl !== '' ? $sourceUrl : null;
         }
 
-        if (!empty($validated['brand_id']) || !empty($validated['brand'])) {
+        if (! empty($validated['brand_id']) || ! empty($validated['brand'])) {
             $document->brand_id = $this->resolveBrandId($validated['brand_id'] ?? null, $validated['brand'] ?? null);
         }
 
         if (array_key_exists('product_id', $validated) || array_key_exists('part_number', $validated)) {
             $product = $this->resolveProduct($validated['product_id'] ?? null, $validated['part_number'] ?? null);
             $document->product_id = $product?->id;
-            if (!empty($validated['part_number'])) {
-                $document->description = 'Part Number: ' . trim((string) $validated['part_number']);
+            if (! empty($validated['part_number'])) {
+                $document->description = 'Part Number: '.trim((string) $validated['part_number']);
             }
         }
 
@@ -289,8 +290,8 @@ class DocumentController extends Controller
             $this->deleteConfinedDocumentFile($document->file_path);
             $file = $request->file('file');
             $slugBase = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'document';
-            $safeName = $slugBase . '-' . time() . '-' . Str::random(6) . '.pdf';
-            $document->file_path = $file->storeAs('documents/' . $document->brand_id, $safeName, 'local');
+            $safeName = $slugBase.'-'.time().'-'.Str::random(6).'.pdf';
+            $document->file_path = $file->storeAs('documents/'.$document->brand_id, $safeName, 'local');
             $document->original_filename = $file->getClientOriginalName();
             $document->file_size = $file->getSize();
             $document->downloaded_at = now();
@@ -321,7 +322,7 @@ class DocumentController extends Controller
         $document = Document::findOrFail($id);
         $forceDownload = $request->boolean('download');
         $downloadName = preg_replace('/[^A-Za-z0-9._-]+/', '-', $document->original_filename ?: 'document.pdf');
-        if (!str_ends_with(strtolower($downloadName), '.pdf')) {
+        if (! str_ends_with(strtolower($downloadName), '.pdf')) {
             $downloadName .= '.pdf';
         }
 
@@ -353,7 +354,7 @@ class DocumentController extends Controller
     private function serializeDocument(Document $document, ?string $fallbackPartNumber = null): array
     {
         $partNumber = $document->product?->part_number ?: $fallbackPartNumber;
-        if (!$partNumber && $document->description && preg_match('/Part Number:\s*([^\n\r]+)/i', $document->description, $m)) {
+        if (! $partNumber && $document->description && preg_match('/Part Number:\s*([^\n\r]+)/i', $document->description, $m)) {
             $partNumber = trim($m[1]);
         }
 
@@ -385,6 +386,7 @@ class DocumentController extends Controller
             ['name' => $cleanName],
             ['slug' => Str::slug($cleanName) ?: 'planec']
         );
+
         return $brand->id;
     }
 
@@ -397,6 +399,7 @@ class DocumentController extends Controller
         if ($cleanPart === '') {
             return null;
         }
+
         return Product::where('part_number', $cleanPart)->first();
     }
 
@@ -409,6 +412,7 @@ class DocumentController extends Controller
         if (str_contains($val, 'spec')) {
             return 'Spec Sheet';
         }
+
         return 'Datasheet';
     }
 
@@ -419,20 +423,22 @@ class DocumentController extends Controller
             return false;
         }
         if (str_starts_with($trimmed, '/assets/')) {
-            return !str_contains($trimmed, '..');
+            return ! str_contains($trimmed, '..');
         }
         $scheme = strtolower((string) parse_url($trimmed, PHP_URL_SCHEME));
         $host = parse_url($trimmed, PHP_URL_HOST);
-        return in_array($scheme, ['http', 'https'], true) && !empty($host);
+
+        return in_array($scheme, ['http', 'https'], true) && ! empty($host);
     }
 
     private function isConfinedDocumentPath(?string $path): bool
     {
-        if (!$path) {
+        if (! $path) {
             return false;
         }
         $normalized = str_replace('\\', '/', $path);
-        return str_starts_with($normalized, 'documents/') && !str_contains($normalized, '..');
+
+        return str_starts_with($normalized, 'documents/') && ! str_contains($normalized, '..');
     }
 
     private function deleteConfinedDocumentFile(?string $path): void
@@ -444,7 +450,7 @@ class DocumentController extends Controller
 
     private function authorizeStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales'], true)) {
             abort(403, 'Staff authorization required.');
         }
     }

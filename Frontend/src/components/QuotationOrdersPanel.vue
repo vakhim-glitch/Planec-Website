@@ -25,6 +25,16 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            :disabled="loading"
+            class="px-3.5 py-2 rounded-xl border text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
+            :class="ui.darkMode ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'"
+            @click="$emit('refresh')"
+          >
+            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+            <span>{{ loading ? ui.tx('Loading...', 'កំពុងផ្ទុក...') : ui.tx('Refresh', 'ផ្ទុកឡើងវិញ') }}</span>
+          </button>
           <!-- Reset All (Admin Only) -->
           <button
             v-if="auth.isAdmin"
@@ -61,6 +71,7 @@
 
       <!-- Search + Date Range + 6-Stage Filter Pills -->
       <div class="px-5 py-4 space-y-3.5">
+        <div v-if="error" class="px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold">{{ error }}</div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
           <!-- Search Input -->
           <div class="lg:col-span-6 relative">

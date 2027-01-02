@@ -11,7 +11,7 @@
     "build": "vite build --config Frontend/vite.config.js",
     "preview": "vite preview --config Frontend/vite.config.js --port 3000 --host 0.0.0.0",
     "test": "node --test Frontend/src/utils/*.test.mjs",
-    "test:backend": "cd Backend && php artisan test",
+    "test:backend": "cd Backend && php artisan test || ./vendor/bin/phpunit",
     "lint": "node --test Frontend/src/utils/*.test.mjs"
   },
   "dependencies": {

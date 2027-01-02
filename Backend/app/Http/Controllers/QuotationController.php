@@ -14,16 +14,14 @@ use Illuminate\Support\Facades\Schema;
 
 class QuotationController extends Controller
 {
-    public function __construct(private readonly TelegramOrderNotifier $telegramNotifier)
-    {
-    }
+    public function __construct(private readonly TelegramOrderNotifier $telegramNotifier) {}
 
     public function index(Request $request)
     {
         $user = $request->user();
         $query = Quotation::with(['items', 'order'])->latest();
 
-        if (!in_array($user?->role, ['admin', 'sales', 'accountant'], true)) {
+        if (! in_array($user?->role, ['admin', 'sales', 'accountant'], true)) {
             $query->where('user_id', $user?->id);
         }
 
@@ -38,7 +36,7 @@ class QuotationController extends Controller
             ->firstOrFail();
 
         $user = $request->user();
-        if ($user && !in_array($user->role, ['admin', 'sales', 'accountant'], true) && $quotation->user_id !== $user->id) {
+        if ($user && ! in_array($user->role, ['admin', 'sales', 'accountant'], true) && $quotation->user_id !== $user->id) {
             abort(403, 'Unauthorized to access this quotation.');
         }
 
@@ -51,9 +49,10 @@ class QuotationController extends Controller
         $rawItems = $request->input('items');
         if (is_array($rawItems)) {
             $normalizedItems = array_map(function ($row) {
-                if (is_array($row) && !isset($row['quantity']) && isset($row['qty'])) {
+                if (is_array($row) && ! isset($row['quantity']) && isset($row['qty'])) {
                     $row['quantity'] = $row['qty'];
                 }
+
                 return $row;
             }, $rawItems);
             $request->merge(['items' => $normalizedItems]);
@@ -149,7 +148,7 @@ class QuotationController extends Controller
             $vat = $includeVat ? round($net * 0.10, 2) : 0.0;
             $total = round($net + $vat, 2);
 
-            $quotationNumber = 'PLQ-' . now()->format('Ymd') . '-' . str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
+            $quotationNumber = 'PLQ-'.now()->format('Ymd').'-'.str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
 
             $createPayload = [
                 'quotation_number' => $quotationNumber,
@@ -179,9 +178,9 @@ class QuotationController extends Controller
             $quotation->items()->createMany($preparedItems);
 
             $order = null;
-            if (!empty($validated['create_order'])) {
+            if (! empty($validated['create_order'])) {
                 $order = Order::create([
-                    'order_number' => 'PLO-' . now()->format('Ymd') . '-' . $quotation->id,
+                    'order_number' => 'PLO-'.now()->format('Ymd').'-'.$quotation->id,
                     'quotation_id' => $quotation->id,
                     'user_id' => $authUser?->id,
                     'status' => 'Pending',
@@ -213,33 +212,33 @@ class QuotationController extends Controller
             $freshQuotation = $quotation->fresh(['items', 'order']);
             $itemLines = [];
             foreach ($freshQuotation->items as $idx => $item) {
-                $itemLines[] = ($idx + 1) . '. ' . $item->part_number . ' (' . $item->description . ') x ' . $item->quantity . ' ' . ($item->unit ?: 'pcs') . ' = $' . number_format((float) $item->line_total, 2);
+                $itemLines[] = ($idx + 1).'. '.$item->part_number.' ('.$item->description.') x '.$item->quantity.' '.($item->unit ?: 'pcs').' = $'.number_format((float) $item->line_total, 2);
             }
             $plainBody = implode("\n", [
                 'PLANEC CO., LTD — NEW PRODUCT ORDER / QUOTATION',
-                'Reference: ' . $freshQuotation->quotation_number,
-                'Customer: ' . $freshQuotation->customer_name,
-                'Company: ' . ($freshQuotation->company_name ?: 'End User'),
-                'Phone / Telegram: ' . ($freshQuotation->telegram_contact ?: $freshQuotation->phone),
-                'Email: ' . ($freshQuotation->email ?: 'N/A'),
-                'Delivery Address: ' . ($freshQuotation->address ?: 'Phnom Penh, Cambodia'),
+                'Reference: '.$freshQuotation->quotation_number,
+                'Customer: '.$freshQuotation->customer_name,
+                'Company: '.($freshQuotation->company_name ?: 'End User'),
+                'Phone / Telegram: '.($freshQuotation->telegram_contact ?: $freshQuotation->phone),
+                'Email: '.($freshQuotation->email ?: 'N/A'),
+                'Delivery Address: '.($freshQuotation->address ?: 'Phnom Penh, Cambodia'),
                 '',
                 'Items:',
                 ...$itemLines,
                 '',
-                'Grand Total: $' . number_format((float) $freshQuotation->total, 2),
-                ...(!empty($freshQuotation->notes) ? ['Notes: ' . $freshQuotation->notes] : []),
+                'Grand Total: $'.number_format((float) $freshQuotation->total, 2),
+                ...(! empty($freshQuotation->notes) ? ['Notes: '.$freshQuotation->notes] : []),
             ]);
             Mail::raw($plainBody, function ($message) use ($salesEmail, $freshQuotation) {
                 $message->to($salesEmail)
-                    ->subject('[PLANEC Quotation ' . $freshQuotation->quotation_number . '] ' . $freshQuotation->customer_name . ' — $' . number_format((float) $freshQuotation->total, 2));
-                if (!empty($freshQuotation->email)) {
+                    ->subject('[PLANEC Quotation '.$freshQuotation->quotation_number.'] '.$freshQuotation->customer_name.' — $'.number_format((float) $freshQuotation->total, 2));
+                if (! empty($freshQuotation->email)) {
                     $message->replyTo($freshQuotation->email, $freshQuotation->customer_name);
                 }
             });
             $mailSent = true;
         } catch (\Throwable $e) {
-            Log::warning('PLANEC quotation email dispatch skipped/failed: ' . $e->getMessage());
+            Log::warning('PLANEC quotation email dispatch skipped/failed: '.$e->getMessage());
         }
 
         return response()->json([
@@ -258,7 +257,7 @@ class QuotationController extends Controller
 
     public function updateStatus(Request $request, string $id)
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
             abort(403, 'Staff authorization required.');
         }
 
@@ -350,13 +349,13 @@ class QuotationController extends Controller
                 $updateData['total'] = round($net + $vat, 2);
             }
 
-            if (!empty($updateData)) {
+            if (! empty($updateData)) {
                 $quotation->update($updateData);
             }
 
-            if (!empty($validated['create_order']) && !$quotation->order) {
+            if (! empty($validated['create_order']) && ! $quotation->order) {
                 $createdOrder = Order::create([
-                    'order_number' => 'PLO-' . now()->format('Ymd') . '-' . $quotation->id,
+                    'order_number' => 'PLO-'.now()->format('Ymd').'-'.$quotation->id,
                     'quotation_id' => $quotation->id,
                     'user_id' => $quotation->user_id,
                     'status' => 'Confirmed',
@@ -397,7 +396,7 @@ class QuotationController extends Controller
 
     public function retryTelegram(Request $request, string $id)
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
             abort(403, 'Staff authorization required.');
         }
 
@@ -454,11 +453,11 @@ class QuotationController extends Controller
 
         $vatTin = trim((string) ($validated['vat_tin'] ?? ''));
         $vatNote = trim((string) ($validated['note'] ?? ''));
-        $tag = '[VAT 10% REQUESTED BY CUSTOMER' . ($vatTin !== '' ? " · TIN: {$vatTin}" : '') . ']'
-            . ($vatNote !== '' ? " {$vatNote}" : '');
+        $tag = '[VAT 10% REQUESTED BY CUSTOMER'.($vatTin !== '' ? " · TIN: {$vatTin}" : '').']'
+            .($vatNote !== '' ? " {$vatNote}" : '');
 
         $existingNotes = trim((string) ($quotation->notes ?? ''));
-        if (!str_contains($existingNotes, '[VAT 10% REQUESTED BY CUSTOMER')) {
+        if (! str_contains($existingNotes, '[VAT 10% REQUESTED BY CUSTOMER')) {
             $quotation->notes = $existingNotes !== '' ? "{$existingNotes}\n{$tag}" : $tag;
             $quotation->save();
         }
@@ -493,7 +492,7 @@ class QuotationController extends Controller
 
     public function destroy(Request $request, string $id)
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
             abort(403, 'Staff authorization required.');
         }
 
@@ -516,6 +515,7 @@ class QuotationController extends Controller
             $count = Quotation::count();
             Order::query()->delete();
             Quotation::query()->delete();
+
             return $count;
         });
 

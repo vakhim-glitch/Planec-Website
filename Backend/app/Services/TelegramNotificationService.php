@@ -17,8 +17,7 @@ class TelegramNotificationService
         private readonly TelegramBotService $botService,
         private readonly TelegramRoutingService $routingService,
         private readonly TelegramOrderNotifier $orderNotifier
-    ) {
-    }
+    ) {}
 
     public function sendQuotationAlert(Quotation $quotation, ?string $actorName = null, bool $isResend = false): array
     {

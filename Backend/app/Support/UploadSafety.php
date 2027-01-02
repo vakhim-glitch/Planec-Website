@@ -80,7 +80,7 @@ class UploadSafety
         }
         $relative = ltrim($relative, '/');
 
-        $prefix = trim(str_replace('\\', '/', $allowedPrefix), '/') . '/';
+        $prefix = trim(str_replace('\\', '/', $allowedPrefix), '/').'/';
         if (
             ! str_starts_with($relative, $prefix) ||
             str_contains($relative, '..') ||

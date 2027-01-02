@@ -11,7 +11,6 @@ use App\Services\Telegram\TelegramRoutingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 class TelegramController extends Controller
 {
@@ -20,8 +19,7 @@ class TelegramController extends Controller
         private readonly TelegramRoutingService $routingService,
         private readonly TelegramOrderNotifier $orderNotifier,
         private readonly TelegramMessageFormatter $formatter
-    ) {
-    }
+    ) {}
 
     private function authorizeAdmin(Request $request): void
     {
@@ -102,13 +100,13 @@ class TelegramController extends Controller
             $this->botService
         );
 
-        if (!$this->botService->isEnabled()) {
+        if (! $this->botService->isEnabled()) {
             return response()->json([
                 'ok' => true, 'delivered' => false, 'status' => 'pending_config',
                 'reason' => 'disabled', 'detail' => 'Telegram notifications are disabled on server.',
             ]);
         }
-        if (!$target['valid']) {
+        if (! $target['valid']) {
             return response()->json([
                 'ok' => true, 'delivered' => false, 'status' => 'pending_config',
                 'reason' => 'missing_group_chat_id',
@@ -133,7 +131,7 @@ class TelegramController extends Controller
             'delivered' => (bool) ($result['ok'] ?? false),
             'status' => ($result['ok'] ?? false) ? 'sent' : 'failed',
             'reason' => ($result['ok'] ?? false) ? '' : 'send_failed',
-            'photoSent' => !empty($photoPaths) && empty($result['photo_error']),
+            'photoSent' => ! empty($photoPaths) && empty($result['photo_error']),
             'telegramMessageId' => $result['message_id'] ?? null,
             'chatIdMasked' => $target['chat_id_masked'] ?? null,
             'detail' => ($result['ok'] ?? false)
@@ -166,10 +164,10 @@ class TelegramController extends Controller
             $this->botService
         );
 
-        if (!$this->botService->isEnabled() || !$target['valid']) {
+        if (! $this->botService->isEnabled() || ! $target['valid']) {
             return response()->json([
                 'ok' => true, 'delivered' => false, 'status' => 'pending_config',
-                'reason' => !$this->botService->isEnabled() ? 'disabled' : 'missing_group_chat_id',
+                'reason' => ! $this->botService->isEnabled() ? 'disabled' : 'missing_group_chat_id',
                 'detail' => $target['validation_error'] ?? 'Telegram not configured.',
             ]);
         }
@@ -193,6 +191,7 @@ class TelegramController extends Controller
     private function esc(?string $value, string $fallback = 'N/A'): string
     {
         $v = trim((string) ($value ?? ''));
+
         return htmlspecialchars($v !== '' ? $v : $fallback, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
@@ -204,11 +203,11 @@ class TelegramController extends Controller
             $qty = (int) ($item['qty'] ?? 1);
             $price = (float) ($item['unitPrice'] ?? 0);
             $line = (float) ($item['lineTotal'] ?? ($qty * $price));
-            $pending = !empty($item['pricePending']) || $price <= 0;
-            $priceText = $pending ? 'To Be Quoted' : '$' . number_format($line, 2);
-            $lines[] = ($i + 1) . '. <b>' . $this->esc($item['partNumber'] ?? 'SKU') . '</b> — '
-                . $this->esc($item['description'] ?? 'Product') . "\n"
-                . '   Qty: ' . $qty . ' ' . $this->esc($item['unit'] ?? 'pcs') . ' | ' . $priceText;
+            $pending = ! empty($item['pricePending']) || $price <= 0;
+            $priceText = $pending ? 'To Be Quoted' : '$'.number_format($line, 2);
+            $lines[] = ($i + 1).'. <b>'.$this->esc($item['partNumber'] ?? 'SKU').'</b> — '
+                .$this->esc($item['description'] ?? 'Product')."\n"
+                .'   Qty: '.$qty.' '.$this->esc($item['unit'] ?? 'pcs').' | '.$priceText;
         }
 
         $total = (float) ($p['total'] ?? 0);
@@ -224,28 +223,28 @@ class TelegramController extends Controller
         return implode("\n", [
             '🛒 <b>NEW PLANEC ORDER / QUOTATION (WEB)</b>',
             '━━━━━━━━━━━━━━━━━━━━',
-            '• <b>Reference:</b> <code>' . $this->esc($p['id'] ?? 'N/A') . '</code>',
-            '• <b>Date:</b> ' . $this->esc($p['dateStr'] ?? now()->format('Y-m-d H:i:s')),
-            '• <b>Status:</b> ' . $this->esc($p['status'] ?? 'Pending'),
-            '• <b>Account Type:</b> ' . $this->esc($p['accountType'] ?? 'Customer'),
+            '• <b>Reference:</b> <code>'.$this->esc($p['id'] ?? 'N/A').'</code>',
+            '• <b>Date:</b> '.$this->esc($p['dateStr'] ?? now()->format('Y-m-d H:i:s')),
+            '• <b>Status:</b> '.$this->esc($p['status'] ?? 'Pending'),
+            '• <b>Account Type:</b> '.$this->esc($p['accountType'] ?? 'Customer'),
             '',
             '<b>Customer</b>',
-            '• <b>Name:</b> ' . $this->esc($p['customerName'] ?? null),
-            '• <b>Company:</b> ' . $this->esc($p['company'] ?? 'End User'),
-            '• <b>Phone/Telegram:</b> ' . $this->esc($p['telegram'] ?? $p['phone'] ?? null),
-            '• <b>Email:</b> ' . $this->esc($p['email'] ?? 'Not provided'),
-            '• <b>Address:</b> ' . $this->esc($p['address'] ?? 'Not provided') . $mapLine,
+            '• <b>Name:</b> '.$this->esc($p['customerName'] ?? null),
+            '• <b>Company:</b> '.$this->esc($p['company'] ?? 'End User'),
+            '• <b>Phone/Telegram:</b> '.$this->esc($p['telegram'] ?? $p['phone'] ?? null),
+            '• <b>Email:</b> '.$this->esc($p['email'] ?? 'Not provided'),
+            '• <b>Address:</b> '.$this->esc($p['address'] ?? 'Not provided').$mapLine,
             '',
             '<b>Items</b>',
             implode("\n", $lines) ?: 'N/A',
             '',
             '<b>Totals</b>',
-            '• <b>Subtotal:</b> $' . number_format($subtotal, 2),
-            '• <b>VAT:</b> $' . number_format($vat, 2),
-            '• <b>Grand Total:</b> <b>$' . number_format($total, 2) . '</b>',
-            trim((string) ($p['notes'] ?? '')) !== '' ? "\n<b>Notes:</b>\n" . $this->esc($p['notes']) : '',
+            '• <b>Subtotal:</b> $'.number_format($subtotal, 2),
+            '• <b>VAT:</b> $'.number_format($vat, 2),
+            '• <b>Grand Total:</b> <b>$'.number_format($total, 2).'</b>',
+            trim((string) ($p['notes'] ?? '')) !== '' ? "\n<b>Notes:</b>\n".$this->esc($p['notes']) : '',
             '',
-            '<i>Channel: ' . $this->esc($groupName) . '</i>',
+            '<i>Channel: '.$this->esc($groupName).'</i>',
         ]);
     }
 
@@ -256,16 +255,16 @@ class TelegramController extends Controller
 
         return implode("\n", [
             '🛒 <b>NEW PLANEC ORDER / QUOTATION (WEB)</b>',
-            '• <b>Ref:</b> <code>' . $this->esc($p['id'] ?? 'N/A') . '</code>',
-            '• <b>Date:</b> ' . $this->esc($p['dateStr'] ?? now()->format('Y-m-d H:i:s')),
-            '• <b>Customer:</b> ' . $this->esc($p['customerName'] ?? null)
-                . (!empty($p['company']) ? ' (' . $this->esc($p['company']) . ')' : ''),
-            '• <b>Phone/Telegram:</b> ' . $this->esc($contact !== '' ? $contact : 'Not provided'),
-            '• <b>Address:</b> ' . $this->esc($p['address'] ?? 'Not provided'),
-            '• <b>Items:</b> ' . count($items) . ' SKU(s)',
-            '• <b>Subtotal:</b> $' . number_format((float) ($p['subtotal'] ?? 0), 2)
-                . ' | <b>VAT:</b> $' . number_format((float) ($p['vatAmount'] ?? 0), 2)
-                . ' | <b>Grand Total:</b> <b>$' . number_format((float) ($p['total'] ?? 0), 2) . '</b>',
+            '• <b>Ref:</b> <code>'.$this->esc($p['id'] ?? 'N/A').'</code>',
+            '• <b>Date:</b> '.$this->esc($p['dateStr'] ?? now()->format('Y-m-d H:i:s')),
+            '• <b>Customer:</b> '.$this->esc($p['customerName'] ?? null)
+                .(! empty($p['company']) ? ' ('.$this->esc($p['company']).')' : ''),
+            '• <b>Phone/Telegram:</b> '.$this->esc($contact !== '' ? $contact : 'Not provided'),
+            '• <b>Address:</b> '.$this->esc($p['address'] ?? 'Not provided'),
+            '• <b>Items:</b> '.count($items).' SKU(s)',
+            '• <b>Subtotal:</b> $'.number_format((float) ($p['subtotal'] ?? 0), 2)
+                .' | <b>VAT:</b> $'.number_format((float) ($p['vatAmount'] ?? 0), 2)
+                .' | <b>Grand Total:</b> <b>$'.number_format((float) ($p['total'] ?? 0), 2).'</b>',
             '',
             '<i>Full itemized order details follow.</i>',
         ]);
@@ -276,21 +275,21 @@ class TelegramController extends Controller
         return implode("\n", [
             '🧾 <b>PLANEC VAT INVOICE REQUEST</b>',
             '━━━━━━━━━━━━━━━━━━━━',
-            '• <b>Reference:</b> <code>' . $this->esc($p['id'] ?? 'N/A') . '</code>',
-            '• <b>Requested At:</b> ' . $this->esc($p['requestedAt'] ?? now()->format('Y-m-d H:i:s')),
+            '• <b>Reference:</b> <code>'.$this->esc($p['id'] ?? 'N/A').'</code>',
+            '• <b>Requested At:</b> '.$this->esc($p['requestedAt'] ?? now()->format('Y-m-d H:i:s')),
             '',
             '<b>Customer</b>',
-            '• <b>Name:</b> ' . $this->esc($p['customerName'] ?? null),
-            '• <b>Company:</b> ' . $this->esc($p['company'] ?? 'End User'),
-            '• <b>Phone/Telegram:</b> ' . $this->esc($p['telegram'] ?? $p['phone'] ?? null),
-            '• <b>Email:</b> ' . $this->esc($p['email'] ?? 'Not provided'),
-            '• <b>VAT TIN:</b> ' . $this->esc($p['vatTin'] ?? 'Not provided'),
+            '• <b>Name:</b> '.$this->esc($p['customerName'] ?? null),
+            '• <b>Company:</b> '.$this->esc($p['company'] ?? 'End User'),
+            '• <b>Phone/Telegram:</b> '.$this->esc($p['telegram'] ?? $p['phone'] ?? null),
+            '• <b>Email:</b> '.$this->esc($p['email'] ?? 'Not provided'),
+            '• <b>VAT TIN:</b> '.$this->esc($p['vatTin'] ?? 'Not provided'),
             '',
-            '• <b>Subtotal:</b> $' . number_format((float) ($p['subtotal'] ?? 0), 2),
-            '• <b>Discount:</b> $' . number_format((float) ($p['discount'] ?? 0), 2),
-            trim((string) ($p['note'] ?? '')) !== '' ? "\n<b>Note:</b>\n" . $this->esc($p['note']) : '',
+            '• <b>Subtotal:</b> $'.number_format((float) ($p['subtotal'] ?? 0), 2),
+            '• <b>Discount:</b> $'.number_format((float) ($p['discount'] ?? 0), 2),
+            trim((string) ($p['note'] ?? '')) !== '' ? "\n<b>Note:</b>\n".$this->esc($p['note']) : '',
             '',
-            '<i>Channel: ' . $this->esc($groupName) . '</i>',
+            '<i>Channel: '.$this->esc($groupName).'</i>',
         ]);
     }
 
@@ -319,18 +318,18 @@ class TelegramController extends Controller
         $connectionStatus = 'DISCONNECTED';
         $statusDetail = 'Telegram notifications are currently disabled (TELEGRAM_ENABLED=false).';
 
-        if (!$enabled) {
+        if (! $enabled) {
             $connectionStatus = 'DISCONNECTED';
             $statusDetail = 'Telegram notifications are disabled. Set TELEGRAM_ENABLED=true in Backend/.env to activate delivery.';
-        } elseif (!$hasToken || !$internalValid) {
+        } elseif (! $hasToken || ! $internalValid) {
             $connectionStatus = 'CONFIGURATION ERROR';
-            $statusDetail = !$hasToken
+            $statusDetail = ! $hasToken
                 ? 'TELEGRAM_BOT_TOKEN is missing in Backend/.env.'
                 : ($internalGroup['validation_error'] ?? 'Internal Telegram group chat ID is invalid.');
         } elseif ($botCheck !== null) {
             $connectionStatus = $botCheck['status'] ?? ($botCheck['ok'] ? 'CONNECTED' : 'DISCONNECTED');
             $statusDetail = $botCheck['ok']
-                ? 'Connected to Telegram Bot API as ' . ($botCheck['bot']['username'] ?? $this->botService->getBotUsername()) . '.'
+                ? 'Connected to Telegram Bot API as '.($botCheck['bot']['username'] ?? $this->botService->getBotUsername()).'.'
                 : ($botCheck['error'] ?? 'Failed to verify bot connection with Telegram API.');
         } else {
             $connectionStatus = 'CONNECTED';
@@ -452,7 +451,7 @@ class TelegramController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        if (!Schema::hasTable('telegram_notification_logs')) {
+        if (! Schema::hasTable('telegram_notification_logs')) {
             return response()->json([
                 'status' => 'success',
                 'data' => [],
@@ -476,7 +475,7 @@ class TelegramController extends Controller
         $query = TelegramNotificationLog::query()->latest('id');
 
         if ($search !== '') {
-            $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%';
+            $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $search).'%';
             $query->where(function ($q) use ($like) {
                 $q->where('order_number', 'like', $like)
                     ->orWhere('error_message', 'like', $like)

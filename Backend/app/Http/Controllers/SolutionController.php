@@ -40,7 +40,7 @@ class SolutionController extends Controller
             ])
             ->withCount(['products', 'categories', 'documents']);
 
-        if (!($isStaff && $request->boolean('include_unpublished'))) {
+        if (! ($isStaff && $request->boolean('include_unpublished'))) {
             $query->where('is_published', true);
         }
 
@@ -85,7 +85,7 @@ class SolutionController extends Controller
             ])
             ->where('slug', $slug);
 
-        if (!$isStaff) {
+        if (! $isStaff) {
             $query->where('is_published', true);
         }
 
@@ -213,12 +213,12 @@ class SolutionController extends Controller
             'related_solution_ids.*' => 'integer|exists:solutions,id',
         ]);
 
-        $slug = !empty($validated['slug'])
+        $slug = ! empty($validated['slug'])
             ? Str::slug($validated['slug'])
             : Str::slug($validated['title']);
 
         if (Solution::where('slug', $slug)->exists()) {
-            $slug .= '-' . time();
+            $slug .= '-'.time();
         }
 
         $solution = Solution::create([
@@ -236,7 +236,7 @@ class SolutionController extends Controller
             'challenges' => $validated['challenges'] ?? [],
             'key_technologies' => $validated['key_technologies'] ?? [],
             'diagrams' => $validated['diagrams'] ?? [],
-            'seo_title' => $validated['seo_title'] ?? ($validated['title'] . ' | PLANEC Co., Ltd'),
+            'seo_title' => $validated['seo_title'] ?? ($validated['title'].' | PLANEC Co., Ltd'),
             'seo_description' => $validated['seo_description'] ?? ($validated['short_description'] ?? null),
             'seo_image' => $validated['seo_image'] ?? ($validated['cover_image'] ?? null),
             'is_published' => $validated['is_published'] ?? true,
@@ -311,7 +311,9 @@ class SolutionController extends Controller
             if (array_key_exists('components', $validated) && is_array($validated['components'])) {
                 $solution->components()->delete();
                 foreach ($validated['components'] as $idx => $comp) {
-                    if (empty($comp['name'])) continue;
+                    if (empty($comp['name'])) {
+                        continue;
+                    }
                     SolutionComponent::create([
                         'solution_id' => $solution->id,
                         'solution_category_id' => $comp['solution_category_id'] ?? null,
@@ -327,7 +329,9 @@ class SolutionController extends Controller
             if (array_key_exists('applications', $validated) && is_array($validated['applications'])) {
                 $solution->applications()->delete();
                 foreach ($validated['applications'] as $idx => $app) {
-                    if (empty($app['title'])) continue;
+                    if (empty($app['title'])) {
+                        continue;
+                    }
                     SolutionApplication::create([
                         'solution_id' => $solution->id,
                         'title' => trim((string) $app['title']),
@@ -389,7 +393,7 @@ class SolutionController extends Controller
         $field = $validated['field'] ?? 'cover_image';
         $file = $request->file('image');
         $ext = UploadSafety::safeExtension($file, ['png', 'jpg', 'webp'], 'png');
-        $filename = (Str::slug($solution->slug . '-' . $field) ?: 'solution') . '-' . time() . '.' . $ext;
+        $filename = (Str::slug($solution->slug.'-'.$field) ?: 'solution').'-'.time().'.'.$ext;
         $path = $file->storeAs('solutions/images', $filename, 'public');
         $url = Storage::url($path);
 
@@ -430,14 +434,14 @@ class SolutionController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $ext = UploadSafety::safeExtension($file, ['png', 'jpg', 'webp'], 'png');
-            $filename = (Str::slug($solution->slug . '-' . $validated['name']) ?: 'category') . '-' . time() . '.' . $ext;
+            $filename = (Str::slug($solution->slug.'-'.$validated['name']) ?: 'category').'-'.time().'.'.$ext;
             $path = $file->storeAs('solutions/categories', $filename, 'public');
             $imageUrl = Storage::url($path);
         }
 
-        $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
+        $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
 
-        if (!empty($validated['category_id'])) {
+        if (! empty($validated['category_id'])) {
             $category = SolutionCategory::where('solution_id', $solution->id)
                 ->findOrFail((int) $validated['category_id']);
             $category->update([
@@ -574,7 +578,7 @@ class SolutionController extends Controller
         $filePath = null;
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $filename = (Str::slug($validated['title']) ?: 'document') . '-' . time() . '.pdf';
+            $filename = (Str::slug($validated['title']) ?: 'document').'-'.time().'.pdf';
             $stored = $file->storeAs('solutions/documents', $filename, 'public');
             $filePath = Storage::url($stored);
         }
@@ -648,15 +652,16 @@ class SolutionController extends Controller
     {
         $canSeeReseller = $user && in_array($user->role, ['reseller', 'admin', 'sales'], true);
         $data = $product->toArray();
-        if (!$canSeeReseller) {
+        if (! $canSeeReseller) {
             $data['reseller_price'] = null;
         }
+
         return $data;
     }
 
     private function authorizeStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales'], true)) {
             abort(403, 'Staff authorization required.');
         }
     }

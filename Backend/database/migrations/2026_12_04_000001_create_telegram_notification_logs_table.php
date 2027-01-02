@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('telegram_notification_logs')) {
+        if (! Schema::hasTable('telegram_notification_logs')) {
             Schema::create('telegram_notification_logs', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('order_id')->nullable()->constrained('orders')->nullOnDelete();
@@ -31,7 +31,7 @@ return new class extends Migration
             });
         }
 
-        if (Schema::hasTable('quotations') && !Schema::hasColumn('quotations', 'idempotency_key')) {
+        if (Schema::hasTable('quotations') && ! Schema::hasColumn('quotations', 'idempotency_key')) {
             Schema::table('quotations', function (Blueprint $table) {
                 $table->string('idempotency_key', 120)->nullable()->unique()->after('quotation_number');
             });

@@ -8,16 +8,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TelegramNotificationLog extends Model
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_SENT = 'sent';
+
     public const STATUS_FAILED = 'failed';
 
     public const DESTINATION_INTERNAL = 'internal';
+
     public const DESTINATION_RESELLER = 'reseller';
+
     public const DESTINATION_NUSER = 'nuser';
 
     public const TYPE_ORDER = 'order';
+
     public const TYPE_QUOTATION = 'quotation';
+
     public const TYPE_STATUS_UPDATE = 'status_update';
+
     public const TYPE_TEST = 'test';
 
     protected $table = 'telegram_notification_logs';
@@ -64,6 +71,7 @@ class TelegramNotificationLog extends Model
         if (strlen($chatId) <= 4) {
             return $chatId;
         }
-        return str_repeat('*', strlen($chatId) - 4) . substr($chatId, -4);
+
+        return str_repeat('*', strlen($chatId) - 4).substr($chatId, -4);
     }
 }

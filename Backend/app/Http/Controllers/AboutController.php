@@ -16,7 +16,7 @@ class AboutController extends Controller
 {
     private function authorizeStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales'], true)) {
             abort(403, 'Only PLANEC admin or sales staff can manage About Us content.');
         }
     }
@@ -33,6 +33,7 @@ class AboutController extends Controller
         if (str_starts_with($trimmed, '/') || preg_match('#^https?://#i', $trimmed)) {
             return $trimmed;
         }
+
         return null;
     }
 
@@ -147,7 +148,7 @@ class AboutController extends Controller
         }
 
         $profile = CompanyProfile::query()->first();
-        if (!$profile) {
+        if (! $profile) {
             $profile = CompanyProfile::create(array_merge([
                 'company_name' => 'PLANEC Co., Ltd',
                 'hero_title' => 'Connecting Technology. Empowering Businesses.',
@@ -211,6 +212,7 @@ class AboutController extends Controller
     {
         $this->authorizeStaff($request);
         $milestone->delete();
+
         return response()->json(['status' => 'success']);
     }
 
@@ -227,6 +229,7 @@ class AboutController extends Controller
         ]);
 
         $value = CompanyValue::create($validated);
+
         return response()->json(['status' => 'success', 'data' => $value], 201);
     }
 
@@ -243,6 +246,7 @@ class AboutController extends Controller
         ]);
 
         $value->update($validated);
+
         return response()->json(['status' => 'success', 'data' => $value->fresh()]);
     }
 
@@ -250,6 +254,7 @@ class AboutController extends Controller
     {
         $this->authorizeStaff($request);
         $value->delete();
+
         return response()->json(['status' => 'success']);
     }
 
@@ -266,6 +271,7 @@ class AboutController extends Controller
         ]);
 
         $strength = CompanyStrength::create($validated);
+
         return response()->json(['status' => 'success', 'data' => $strength], 201);
     }
 
@@ -282,6 +288,7 @@ class AboutController extends Controller
         ]);
 
         $strength->update($validated);
+
         return response()->json(['status' => 'success', 'data' => $strength->fresh()]);
     }
 
@@ -289,6 +296,7 @@ class AboutController extends Controller
     {
         $this->authorizeStaff($request);
         $strength->delete();
+
         return response()->json(['status' => 'success']);
     }
 
@@ -307,10 +315,11 @@ class AboutController extends Controller
         ]);
 
         $slug = Str::slug($validated['slug'] ?? $validated['title']);
-        $validated['slug'] = $slug ?: 'industry-' . time();
+        $validated['slug'] = $slug ?: 'industry-'.time();
         $validated['image_url'] = $this->sanitizeAssetUrl($validated['image_url'] ?? null);
 
         $industry = CompanyIndustry::create($validated);
+
         return response()->json(['status' => 'success', 'data' => $industry], 201);
     }
 
@@ -333,6 +342,7 @@ class AboutController extends Controller
         }
 
         $industry->update($validated);
+
         return response()->json(['status' => 'success', 'data' => $industry->fresh()]);
     }
 
@@ -340,6 +350,7 @@ class AboutController extends Controller
     {
         $this->authorizeStaff($request);
         $industry->delete();
+
         return response()->json(['status' => 'success']);
     }
 }

@@ -343,6 +343,8 @@
           :exporting="exportingReport"
           :sending-telegram-id="sendingTelegramId"
           :telegram-logs="telegramNotificationLogs"
+          :loading="quotationsLoading"
+          :error="quotationsError"
           @status-change="handleQuotationStatusChange"
           @edit="openEditQuotationModal"
           @resend-telegram="retryTelegram"
@@ -351,6 +353,7 @@
           @reset-all="handleResetAllQuotations"
           @export-excel="exportQuotationsExcel"
           @clear-telegram-logs="clearTelegramNotificationLogs"
+          @refresh="loadQuotations({ force: true })"
         />
 
         <!-- Shared Hidden File Input for 1-Click Row Thumbnail Upload (Products & Shop) -->
@@ -1077,7 +1080,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import {
   Building2,
@@ -1352,21 +1355,50 @@ function clearTelegramNotificationLogs() {
   }
 }
 
-async function loadQuotations() {
+const quotationsLoading = ref(false);
+const quotationsError = ref('');
+
+async function loadQuotations({ force = false } = {}) {
   loadTelegramNotificationLogs();
-  const isOnline = catalog.backendOnline === null ? await catalog.ensureBackendChecked() : catalog.backendOnline;
-  if (!isOnline) {
-    quotations.value = loadLocalQuotationsFallback();
-    return;
+  quotationsError.value = '';
+
+  const hasBackendToken = Boolean(auth.token && !String(auth.token).startsWith('local_token_'));
+
+  if (hasBackendToken || force) {
+    quotationsLoading.value = true;
+    try {
+      const isOnline = await catalog.ensureBackendChecked({ force });
+      if (isOnline) {
+        const res = await quotationApi.list();
+        const rows = Array.isArray(res) ? res : res?.quotations || res?.data || [];
+        const normalized = rows.map(normalizeQuotation).filter(Boolean);
+        quotations.value = normalized;
+        persistLocalQuotations(normalized);
+        catalog.markBackendOnline(true);
+        await notificationsStore.syncFromBackend({ isStaff: auth.isStaff, force: true }).catch(() => {});
+        return;
+      }
+      quotationsError.value = 'Backend API is offline. Start Laravel server and MySQL, then click Refresh.';
+    } catch (err) {
+      if (isBackendOfflineError(err)) {
+        catalog.markBackendOnline(false);
+        quotationsError.value = 'Cannot connect to PLANEC API. Check Backend server and database connection.';
+      } else if (err?.response?.status === 401) {
+        quotationsError.value = 'Session expired. Please sign in again as Admin/Staff.';
+      } else if (err?.response?.status === 403) {
+        quotationsError.value = 'You do not have permission to view quotations.';
+      } else {
+        quotationsError.value = err?.response?.data?.message || err?.message || 'Failed to load quotations from server.';
+      }
+    } finally {
+      quotationsLoading.value = false;
+    }
   }
-  try {
-    const res = await quotationApi.list();
-    const rows = Array.isArray(res) ? res : res?.quotations || res?.data || [];
-    const normalized = rows.map(normalizeQuotation).filter(Boolean);
-    quotations.value = normalized;
-    persistLocalQuotations(normalized);
-  } catch (err) {
-    if (isBackendOfflineError(err)) catalog.backendOnline = false;
+
+  // Local fallback only for offline/local-session mode
+  if (!hasBackendToken) {
+    quotations.value = loadLocalQuotationsFallback();
+  } else if (quotations.value.length === 0) {
     quotations.value = loadLocalQuotationsFallback();
   }
 }
@@ -2091,8 +2123,31 @@ function handleSignOut() {
   ui.openLogoutModal();
 }
 
+let quotationsRefreshTimer = null;
+function handleWindowFocus() {
+  if (document.visibilityState === 'hidden') return;
+  if (activeTab.value === 'dashboard' || activeTab.value === 'quotations') {
+    clearTimeout(quotationsRefreshTimer);
+    quotationsRefreshTimer = setTimeout(() => loadQuotations({ force: true }), 250);
+  }
+}
+
+watch(activeTab, (tab) => {
+  if (tab === 'dashboard' || tab === 'quotations') {
+    loadQuotations({ force: true });
+  }
+});
+
 onMounted(() => {
-  loadQuotations();
+  loadQuotations({ force: true });
   loadTelegramStatus();
+  window.addEventListener('focus', handleWindowFocus);
+  document.addEventListener('visibilitychange', handleWindowFocus);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', handleWindowFocus);
+  document.removeEventListener('visibilitychange', handleWindowFocus);
+  clearTimeout(quotationsRefreshTimer);
 });
 </script>

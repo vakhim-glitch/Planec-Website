@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Partner;
 use App\Support\UploadSafety;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,21 +19,21 @@ class PartnerController extends Controller
         $query = Partner::query();
 
         if ($request->has('category') && $request->category !== 'All') {
-            $query->where('badge', 'like', '%' . $request->category . '%');
+            $query->where('badge', 'like', '%'.$request->category.'%');
         }
 
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('tagline', 'like', "%{$search}%")
-                  ->orWhere('country', 'like', "%{$search}%");
+                    ->orWhere('tagline', 'like', "%{$search}%")
+                    ->orWhere('country', 'like', "%{$search}%");
             });
         }
 
         $partners = $query->orderBy('sort_order', 'asc')
-                          ->orderBy('created_at', 'desc')
-                          ->get();
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         return response()->json([
             'status' => 'success',
@@ -64,7 +64,7 @@ class PartnerController extends Controller
             $file = $request->file('logo');
             UploadSafety::assertSafeSvgIfApplicable($file, 'logo');
             $ext = UploadSafety::safeExtension($file, ['png', 'jpg', 'webp', 'svg'], 'png');
-            $filename = (Str::slug($validated['name']) ?: 'partner') . '-' . time() . '.' . $ext;
+            $filename = (Str::slug($validated['name']) ?: 'partner').'-'.time().'.'.$ext;
             $logoPath = $file->storeAs('partners/logos', $filename, 'public');
         }
 
@@ -133,7 +133,7 @@ class PartnerController extends Controller
             UploadSafety::deleteConfinedPublicFile($partner->logo, 'partners/logos');
 
             $ext = UploadSafety::safeExtension($file, ['png', 'jpg', 'webp', 'svg'], 'png');
-            $filename = (Str::slug($validated['name']) ?: 'partner') . '-' . time() . '.' . $ext;
+            $filename = (Str::slug($validated['name']) ?: 'partner').'-'.time().'.'.$ext;
             $path = $file->storeAs('partners/logos', $filename, 'public');
             $partner->logo = Storage::url($path);
         }
@@ -172,7 +172,7 @@ class PartnerController extends Controller
         UploadSafety::deleteConfinedPublicFile($partner->logo, 'partners/logos');
 
         $ext = UploadSafety::safeExtension($file, ['png', 'jpg', 'webp', 'svg'], 'png');
-        $filename = (Str::slug($partner->name) ?: 'partner') . '-' . time() . '.' . $ext;
+        $filename = (Str::slug($partner->name) ?: 'partner').'-'.time().'.'.$ext;
         $path = $file->storeAs('partners/logos', $filename, 'public');
 
         $partner->logo = Storage::url($path);
@@ -206,7 +206,7 @@ class PartnerController extends Controller
 
     private function authorizeStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales'], true)) {
             abort(403, 'Staff authorization required.');
         }
     }

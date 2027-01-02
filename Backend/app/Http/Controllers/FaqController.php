@@ -11,7 +11,7 @@ class FaqController extends Controller
 {
     private function authorizeStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales'], true)) {
             abort(403, 'Only PLANEC admin or sales staff can manage FAQ entries.');
         }
     }
@@ -34,7 +34,7 @@ class FaqController extends Controller
         }
 
         if ($search !== '') {
-            $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%';
+            $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $search).'%';
             $query->where(function ($q) use ($like) {
                 $q->where('question', 'like', $like)
                     ->orWhere('answer', 'like', $like);

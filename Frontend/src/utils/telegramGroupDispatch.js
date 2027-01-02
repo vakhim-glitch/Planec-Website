@@ -113,6 +113,7 @@ export function validateOrderDispatchPayload(raw = {}) {
       unitPrice,
       lineTotal,
       pricePending,
+      imageUrl: cleanText(item?.imageUrl || item?.image_url || item?.image || '', 500),
     };
   });
 

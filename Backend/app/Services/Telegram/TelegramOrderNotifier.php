@@ -17,8 +17,7 @@ class TelegramOrderNotifier
         private readonly TelegramBotService $botService,
         private readonly TelegramRoutingService $routingService,
         private readonly TelegramMessageFormatter $formatter
-    ) {
-    }
+    ) {}
 
     /**
      * Dispatch notifications for a newly created (or resent) Quotation.
@@ -67,7 +66,7 @@ class TelegramOrderNotifier
 
                 if (($entry['status'] ?? '') === TelegramNotificationLog::STATUS_SENT) {
                     $anySent = true;
-                    if ($primaryMessageId === null && !empty($entry['telegram_message_id'])) {
+                    if ($primaryMessageId === null && ! empty($entry['telegram_message_id'])) {
                         $primaryMessageId = $entry['telegram_message_id'];
                     }
                 }
@@ -77,7 +76,7 @@ class TelegramOrderNotifier
 
             return [
                 'sent' => $anySent,
-                'queued' => !$syncImmediate && $this->botService->isEnabled(),
+                'queued' => ! $syncImmediate && $this->botService->isEnabled(),
                 'customer_type' => $customerType,
                 'message_id' => $primaryMessageId,
                 'destinations' => $results,
@@ -107,7 +106,7 @@ class TelegramOrderNotifier
             $order->loadMissing(['user', 'quotation.items', 'quotation.user']);
             $resolvedQuotation = $quotation ?? $order->quotation;
 
-            if (!$resolvedQuotation) {
+            if (! $resolvedQuotation) {
                 Log::warning('PLANEC TelegramOrderNotifier::notifyOrder skipped: missing quotation context', [
                     'order_id' => $order->id,
                 ]);
@@ -153,7 +152,7 @@ class TelegramOrderNotifier
 
                 if (($entry['status'] ?? '') === TelegramNotificationLog::STATUS_SENT) {
                     $anySent = true;
-                    if ($primaryMessageId === null && !empty($entry['telegram_message_id'])) {
+                    if ($primaryMessageId === null && ! empty($entry['telegram_message_id'])) {
                         $primaryMessageId = $entry['telegram_message_id'];
                     }
                 }
@@ -163,7 +162,7 @@ class TelegramOrderNotifier
 
             return [
                 'sent' => $anySent,
-                'queued' => !$syncImmediate && $this->botService->isEnabled(),
+                'queued' => ! $syncImmediate && $this->botService->isEnabled(),
                 'customer_type' => $customerType,
                 'message_id' => $primaryMessageId,
                 'destinations' => $results,
@@ -235,7 +234,7 @@ class TelegramOrderNotifier
 
                 if (($entry['status'] ?? '') === TelegramNotificationLog::STATUS_SENT) {
                     $anySent = true;
-                    if ($primaryMessageId === null && !empty($entry['telegram_message_id'])) {
+                    if ($primaryMessageId === null && ! empty($entry['telegram_message_id'])) {
                         $primaryMessageId = $entry['telegram_message_id'];
                     }
                 }
@@ -284,7 +283,7 @@ class TelegramOrderNotifier
         }
 
         $validation = $this->routingService->validateChatId($log->chat_id, $log->destination);
-        if (!$this->botService->isEnabled()) {
+        if (! $this->botService->isEnabled()) {
             $log->update([
                 'status' => TelegramNotificationLog::STATUS_FAILED,
                 'error_message' => 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).',
@@ -297,7 +296,7 @@ class TelegramOrderNotifier
             ];
         }
 
-        if (!$validation['valid']) {
+        if (! $validation['valid']) {
             $log->update([
                 'status' => TelegramNotificationLog::STATUS_FAILED,
                 'error_message' => $validation['error'],
@@ -326,7 +325,7 @@ class TelegramOrderNotifier
 
         return [
             'ok' => $fresh->status === TelegramNotificationLog::STATUS_SENT,
-            'queued' => !$syncImmediate,
+            'queued' => ! $syncImmediate,
             'error' => $fresh->error_message,
             'log' => $fresh,
         ];
@@ -356,7 +355,7 @@ class TelegramOrderNotifier
             ];
             $message = $this->formatter->formatTestMessage($dest, $groupName, $triggeredBy);
 
-            if (!$this->botService->isEnabled()) {
+            if (! $this->botService->isEnabled()) {
                 $allSuccess = false;
                 $error = 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).';
                 $log = $this->recordTestLog($dest, $chatId, $message, TelegramNotificationLog::STATUS_FAILED, null, $error);
@@ -369,10 +368,11 @@ class TelegramOrderNotifier
                     'error' => $error,
                     'log_id' => $log?->id,
                 ];
+
                 continue;
             }
 
-            if (!$validation['valid']) {
+            if (! $validation['valid']) {
                 $allSuccess = false;
                 $log = $this->recordTestLog($dest, $chatId, $message, TelegramNotificationLog::STATUS_FAILED, null, $validation['error']);
                 $results[$dest] = [
@@ -384,6 +384,7 @@ class TelegramOrderNotifier
                     'error' => $validation['error'],
                     'log_id' => $log?->id,
                 ];
+
                 continue;
             }
 
@@ -442,14 +443,14 @@ class TelegramOrderNotifier
         $chatId = $target['chat_id'];
         $validation = ['valid' => $target['valid'], 'error' => $target['validation_error']];
 
-        if (!$this->botService->isEnabled()) {
+        if (! $this->botService->isEnabled()) {
             return [
                 'sent' => false,
                 'reason' => 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).',
             ];
         }
 
-        if (!$validation['valid']) {
+        if (! $validation['valid']) {
             return [
                 'sent' => false,
                 'reason' => $validation['error'],
@@ -475,6 +476,7 @@ class TelegramOrderNotifier
         foreach ($destinations as $destination) {
             $targets[] = $this->routingService->resolveDestinationTargetWithDiscovery($destination, $this->botService);
         }
+
         return $targets;
     }
 
@@ -489,13 +491,13 @@ class TelegramOrderNotifier
         ?int $orderId,
         bool $syncImmediate
     ): array {
-        if (!Schema::hasTable('telegram_notification_logs')) {
+        if (! Schema::hasTable('telegram_notification_logs')) {
             // Safe fallback if migration hasn't been executed yet
-            if (!$this->botService->isEnabled() || !$target['valid']) {
+            if (! $this->botService->isEnabled() || ! $target['valid']) {
                 return [
                     'destination' => $destination,
                     'status' => TelegramNotificationLog::STATUS_FAILED,
-                    'error' => !$this->botService->isEnabled()
+                    'error' => ! $this->botService->isEnabled()
                         ? 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).'
                         : $target['validation_error'],
                 ];
@@ -526,11 +528,11 @@ class TelegramOrderNotifier
         $initialError = null;
         $canDispatch = true;
 
-        if (!$this->botService->isEnabled()) {
+        if (! $this->botService->isEnabled()) {
             $initialStatus = TelegramNotificationLog::STATUS_FAILED;
             $initialError = 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).';
             $canDispatch = false;
-        } elseif (!$target['valid']) {
+        } elseif (! $target['valid']) {
             $initialStatus = TelegramNotificationLog::STATUS_FAILED;
             $initialError = $target['validation_error'];
             $canDispatch = false;
@@ -582,12 +584,12 @@ class TelegramOrderNotifier
         ?string $messageId,
         ?string $error
     ): ?TelegramNotificationLog {
-        if (!Schema::hasTable('telegram_notification_logs')) {
+        if (! Schema::hasTable('telegram_notification_logs')) {
             return null;
         }
 
         return TelegramNotificationLog::create([
-            'order_number' => 'TEST-' . now()->format('Ymd-His'),
+            'order_number' => 'TEST-'.now()->format('Ymd-His'),
             'delivery_key' => sprintf('test:%s:%s', $destination, uniqid('', true)),
             'notification_type' => TelegramNotificationLog::TYPE_TEST,
             'destination' => $destination,

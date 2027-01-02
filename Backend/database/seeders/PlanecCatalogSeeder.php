@@ -17,16 +17,17 @@ class PlanecCatalogSeeder extends Seeder
     public function run(): void
     {
         $dbJsonPath = database_path('seeders/data/db.json');
-        if (!file_exists($dbJsonPath)) {
+        if (! file_exists($dbJsonPath)) {
             $dbJsonPath = base_path('../data/db.json');
         }
-        if (!file_exists($dbJsonPath)) {
+        if (! file_exists($dbJsonPath)) {
             $this->command?->warn("PLANEC catalog seed db.json not found at {$dbJsonPath}");
+
             return;
         }
 
         $decoded = json_decode((string) file_get_contents($dbJsonPath), true);
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             return;
         }
 
@@ -104,7 +105,7 @@ class PlanecCatalogSeeder extends Seeder
         $candidate = $slug !== '' ? $slug : Str::slug($name);
         $suffix = 2;
         while ($modelClass::where('slug', $candidate)->exists()) {
-            $candidate = ($slug !== '' ? $slug : Str::slug($name)) . '-' . $suffix++;
+            $candidate = ($slug !== '' ? $slug : Str::slug($name)).'-'.$suffix++;
         }
 
         return $modelClass::create(array_merge($attributes, ['name' => $name, 'slug' => $candidate]));

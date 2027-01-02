@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('quotations')) {
+        if (! Schema::hasTable('quotations')) {
             Schema::create('quotations', function (Blueprint $table) {
                 $table->id();
                 $table->string('quotation_number')->unique();
@@ -32,7 +32,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('quotation_items')) {
+        if (! Schema::hasTable('quotation_items')) {
             Schema::create('quotation_items', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('quotation_id')->constrained('quotations')->cascadeOnDelete();
@@ -49,7 +49,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('orders')) {
+        if (! Schema::hasTable('orders')) {
             Schema::create('orders', function (Blueprint $table) {
                 $table->id();
                 $table->string('order_number')->unique();
@@ -64,7 +64,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('partner_applications')) {
+        if (! Schema::hasTable('partner_applications')) {
             Schema::create('partner_applications', function (Blueprint $table) {
                 $table->id();
                 $table->string('company_name');
@@ -80,7 +80,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('contact_inquiries')) {
+        if (! Schema::hasTable('contact_inquiries')) {
             Schema::create('contact_inquiries', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');

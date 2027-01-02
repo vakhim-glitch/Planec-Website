@@ -10,8 +10,11 @@ use Illuminate\Support\Facades\Log;
 class TelegramBotService
 {
     public const MAX_MESSAGE_LENGTH = 4096;
+
     public const MAX_CAPTION_LENGTH = 1024;
+
     public const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
     private const API_BASE = 'https://api.telegram.org';
 
     public function isEnabled(): bool
@@ -29,7 +32,7 @@ class TelegramBotService
         $raw = trim((string) config('services.telegram.bot_username', 'PLANEC_Cambodia_Bot'));
         $clean = ltrim($raw, '@');
 
-        return '@' . ($clean !== '' ? $clean : 'PLANEC_Cambodia_Bot');
+        return '@'.($clean !== '' ? $clean : 'PLANEC_Cambodia_Bot');
     }
 
     public function getTimeout(): int
@@ -104,6 +107,7 @@ class TelegramBotService
             }
 
             $classified = $this->classifyApiFailure($response);
+
             return ['ok' => false, 'error' => $classified['error'], 'error_code' => $classified['error_code'], 'result' => []];
         } catch (\Throwable $e) {
             return ['ok' => false, 'error' => $this->sanitizeErrorMessage($e->getMessage()), 'result' => []];
@@ -115,7 +119,7 @@ class TelegramBotService
      */
     public function getMe(): array
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return [
                 'ok' => false,
                 'status' => 'DISCONNECTED',
@@ -152,7 +156,7 @@ class TelegramBotService
                     'bot' => [
                         'id' => $bot['id'] ?? null,
                         'first_name' => $bot['first_name'] ?? 'PLANEC_Bot',
-                        'username' => isset($bot['username']) ? '@' . ltrim((string) $bot['username'], '@') : $this->getBotUsername(),
+                        'username' => isset($bot['username']) ? '@'.ltrim((string) $bot['username'], '@') : $this->getBotUsername(),
                         'can_join_groups' => $bot['can_join_groups'] ?? null,
                         'can_read_all_group_messages' => $bot['can_read_all_group_messages'] ?? null,
                     ],
@@ -176,7 +180,7 @@ class TelegramBotService
                 'ok' => false,
                 'status' => 'DISCONNECTED',
                 'error_code' => 408,
-                'error' => 'Connection to Telegram Bot API timed out: ' . $safeErr,
+                'error' => 'Connection to Telegram Bot API timed out: '.$safeErr,
                 'bot' => null,
             ];
         } catch (\Throwable $e) {
@@ -200,7 +204,7 @@ class TelegramBotService
      */
     public function sendMessage(string $chatId, string $htmlText, array $options = []): array
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return [
                 'ok' => false,
                 'sent' => false,
@@ -228,7 +232,7 @@ class TelegramBotService
         }
 
         $cleanChatId = trim($chatId);
-        if (!preg_match('/^-\d+$/', $cleanChatId)) {
+        if (! preg_match('/^-\d+$/', $cleanChatId)) {
             return [
                 'ok' => false,
                 'sent' => false,
@@ -252,12 +256,12 @@ class TelegramBotService
         foreach ($chunks as $index => $chunk) {
             $result = $this->postSingleMessage($token, $effectiveChatId, $chunk, $parseMode, $disablePreview);
 
-            if (!empty($result['migrated_to_chat_id'])) {
+            if (! empty($result['migrated_to_chat_id'])) {
                 $migratedChatId = $result['migrated_to_chat_id'];
                 $effectiveChatId = $migratedChatId;
             }
 
-            if (!$result['ok']) {
+            if (! $result['ok']) {
                 $result['chunk_index'] = $index;
                 $result['total_chunks'] = count($chunks);
 
@@ -298,7 +302,7 @@ class TelegramBotService
             'chat_id' => $chatId,
         ];
 
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return $failure(null, 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).');
         }
 
@@ -308,7 +312,7 @@ class TelegramBotService
         }
 
         $cleanChatId = trim($chatId);
-        if (!preg_match('/^-\d+$/', $cleanChatId)) {
+        if (! preg_match('/^-\d+$/', $cleanChatId)) {
             return $failure(400, 'Invalid Telegram group chat ID. Must be a negative numeric group/supergroup ID.');
         }
 
@@ -332,7 +336,7 @@ class TelegramBotService
         $endpoint = $this->buildEndpoint($token, 'sendPhoto');
         $isLocalFile = $this->isSendableLocalPhoto($photo);
 
-        if (!$isLocalFile && !preg_match('/^https?:\/\/[^\s]+$/i', $photo)) {
+        if (! $isLocalFile && ! preg_match('/^https?:\/\/[^\s]+$/i', $photo)) {
             return $failure(400, 'Invalid or missing product image file/URL.');
         }
 
@@ -381,7 +385,7 @@ class TelegramBotService
             $safeErr = $this->sanitizeErrorMessage($e->getMessage());
             Log::warning('PLANEC Telegram sendPhoto connection timeout', ['error' => $safeErr]);
 
-            return $failure(408, 'Telegram API connection error or timeout: ' . $safeErr, true);
+            return $failure(408, 'Telegram API connection error or timeout: '.$safeErr, true);
         } catch (\Throwable $e) {
             $safeErr = $this->sanitizeErrorMessage($e->getMessage());
             Log::error('PLANEC Telegram sendPhoto unexpected error', ['error' => $safeErr]);
@@ -419,9 +423,10 @@ class TelegramBotService
         }
 
         $first = $this->sendPhoto($chatId, $cleanPhotos[0], $caption);
-        if (!($first['ok'] ?? false)) {
+        if (! ($first['ok'] ?? false)) {
             $fallback = $this->sendMessage($chatId, $fullHtmlMessage);
             $fallback['photo_error'] = $first['error'] ?? null;
+
             return $fallback;
         }
 
@@ -431,7 +436,7 @@ class TelegramBotService
 
         if ($fullTooLong) {
             $details = $this->sendMessage($chatId, $fullHtmlMessage);
-            if (!($details['ok'] ?? false)) {
+            if (! ($details['ok'] ?? false)) {
                 return $details;
             }
             $first['message_id'] = $details['message_id'] ?? $first['message_id'];
@@ -452,12 +457,12 @@ class TelegramBotService
             return htmlspecialchars($plain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
 
-        return mb_substr($plain, 0, max(1, $limit - 1), 'UTF-8') . '…';
+        return mb_substr($plain, 0, max(1, $limit - 1), 'UTF-8').'…';
     }
 
     private function isSendableLocalPhoto(string $path): bool
     {
-        if (!is_file($path) || !is_readable($path)) {
+        if (! is_file($path) || ! is_readable($path)) {
             return false;
         }
 
@@ -467,6 +472,7 @@ class TelegramBotService
         }
 
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
         return in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
     }
 
@@ -503,10 +509,11 @@ class TelegramBotService
                     $chunks[] = mb_substr($line, $offset, $limit, 'UTF-8');
                     $offset += $limit;
                 }
+
                 continue;
             }
 
-            $candidate = $current === '' ? $line : $current . "\n" . $line;
+            $candidate = $current === '' ? $line : $current."\n".$line;
             if (mb_strlen($candidate, 'UTF-8') > $limit) {
                 if ($current !== '') {
                     $chunks[] = $current;
@@ -624,7 +631,7 @@ class TelegramBotService
                 'retryable' => true,
                 'retry_after' => null,
                 'error_code' => 408,
-                'error' => 'Telegram API connection error or timeout: ' . $safeErr,
+                'error' => 'Telegram API connection error or timeout: '.$safeErr,
                 'message_id' => null,
                 'chat_id' => $chatId,
                 'migrated_to_chat_id' => null,
@@ -684,7 +691,7 @@ class TelegramBotService
                 'error_code' => 403,
                 'retryable' => false,
                 'retry_after' => null,
-                'error' => 'Telegram permission denied (403): ' . ($description !== '' ? $description : 'Bot is not a member or lacks send permissions in this group.'),
+                'error' => 'Telegram permission denied (403): '.($description !== '' ? $description : 'Bot is not a member or lacks send permissions in this group.'),
             ];
         }
 
@@ -693,7 +700,7 @@ class TelegramBotService
                 'error_code' => $errorCode,
                 'retryable' => false,
                 'retry_after' => null,
-                'error' => "Telegram configuration/request error ({$errorCode}): " . ($description !== '' ? $description : 'Chat not found or invalid message format.'),
+                'error' => "Telegram configuration/request error ({$errorCode}): ".($description !== '' ? $description : 'Chat not found or invalid message format.'),
             ];
         }
 
@@ -716,6 +723,6 @@ class TelegramBotService
 
     private function buildEndpoint(string $token, string $method): string
     {
-        return self::API_BASE . '/bot' . $token . '/' . $method;
+        return self::API_BASE.'/bot'.$token.'/'.$method;
     }
 }

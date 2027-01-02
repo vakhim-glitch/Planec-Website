@@ -65,7 +65,7 @@ class AdminUserController extends Controller
         $user = User::findOrFail($id);
         $actorIsAdmin = $request->user()?->role === 'admin';
 
-        if (!$actorIsAdmin) {
+        if (! $actorIsAdmin) {
             if ($user->role !== 'customer') {
                 abort(403, 'Staff can only review customer Re-seller requests.');
             }
@@ -87,7 +87,7 @@ class AdminUserController extends Controller
 
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
-            'email' => ['sometimes', 'email', 'max:190', 'unique:users,email,' . $user->id],
+            'email' => ['sometimes', 'email', 'max:190', 'unique:users,email,'.$user->id],
             'phone' => ['nullable', 'string', 'max:60'],
             'telegram_phone' => ['nullable', 'string', 'max:60'],
             'company' => ['nullable', 'string', 'max:180'],
@@ -103,7 +103,7 @@ class AdminUserController extends Controller
         if (isset($updates['email'])) {
             $updates['email'] = strtolower($updates['email']);
         }
-        if (array_key_exists('phone', $updates) && !array_key_exists('telegram_phone', $updates)) {
+        if (array_key_exists('phone', $updates) && ! array_key_exists('telegram_phone', $updates)) {
             $updates['telegram_phone'] = $updates['phone'];
         }
         if (isset($updates['reseller_status'])) {
@@ -115,7 +115,7 @@ class AdminUserController extends Controller
         } elseif (array_key_exists('is_reseller', $updates)) {
             $updates['reseller_status'] = $updates['is_reseller'] ? 'approved' : 'none';
         }
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $updates['password'] = Hash::make($validated['password']);
         }
 
@@ -147,7 +147,7 @@ class AdminUserController extends Controller
 
     private function ensureStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales', 'accountant'], true)) {
             abort(403, 'Staff or Administrator access required.');
         }
     }

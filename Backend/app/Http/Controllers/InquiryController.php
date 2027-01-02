@@ -30,13 +30,11 @@ class InquiryController extends Controller
         'Closed',
     ];
 
-    public function __construct(private readonly TelegramNotificationService $telegram)
-    {
-    }
+    public function __construct(private readonly TelegramNotificationService $telegram) {}
 
     private function authorizeStaff(Request $request): void
     {
-        if (!in_array($request->user()?->role, ['admin', 'sales'], true)) {
+        if (! in_array($request->user()?->role, ['admin', 'sales'], true)) {
             abort(403, 'Staff authorization required to access customer inquiries.');
         }
     }
@@ -54,7 +52,7 @@ class InquiryController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:4000'],
         ]);
 
-        $fingerprint = hash('sha256', strtolower(trim($validated['email'])) . '|' . strtolower(trim($validated['subject'])) . '|' . strtolower(trim($validated['message'])));
+        $fingerprint = hash('sha256', strtolower(trim($validated['email'])).'|'.strtolower(trim($validated['subject'])).'|'.strtolower(trim($validated['message'])));
 
         if (Schema::hasTable('contact_inquiries')) {
             $recentDuplicate = ContactInquiry::query()
@@ -75,7 +73,7 @@ class InquiryController extends Controller
             }
         }
 
-        $referenceCode = 'INQ-' . now()->format('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+        $referenceCode = 'INQ-'.now()->format('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
         $inquiry = null;
 
         if (Schema::hasTable('contact_inquiries')) {
@@ -96,15 +94,15 @@ class InquiryController extends Controller
         }
 
         $textLines = [
-            '<b>PLANEC CO., LTD — CLIENT INQUIRY (' . e($referenceCode) . ')</b>',
-            '<b>Type:</b> ' . e($validated['inquiry_type']),
-            '<b>From:</b> ' . e($validated['full_name']) . (!empty($validated['company_name']) ? ' (' . e($validated['company_name']) . ')' : ''),
-            '<b>Email:</b> ' . e($validated['email']),
-            '<b>Phone:</b> ' . e($validated['phone'] ?: 'N/A'),
-            '<b>Subject:</b> ' . e($validated['subject']),
+            '<b>PLANEC CO., LTD — CLIENT INQUIRY ('.e($referenceCode).')</b>',
+            '<b>Type:</b> '.e($validated['inquiry_type']),
+            '<b>From:</b> '.e($validated['full_name']).(! empty($validated['company_name']) ? ' ('.e($validated['company_name']).')' : ''),
+            '<b>Email:</b> '.e($validated['email']),
+            '<b>Phone:</b> '.e($validated['phone'] ?: 'N/A'),
+            '<b>Subject:</b> '.e($validated['subject']),
         ];
-        if (!empty($validated['related_part_number'])) {
-            $textLines[] = '<b>Related Product / SKU:</b> ' . e($validated['related_part_number']);
+        if (! empty($validated['related_part_number'])) {
+            $textLines[] = '<b>Related Product / SKU:</b> '.e($validated['related_part_number']);
         }
         $textLines[] = '';
         $textLines[] = e($validated['message']);
@@ -116,24 +114,24 @@ class InquiryController extends Controller
         $mailSent = false;
         try {
             $plainBody = implode("\n", [
-                'PLANEC CO., LTD — CLIENT INQUIRY (' . $referenceCode . ')',
-                'Type: ' . $validated['inquiry_type'],
-                'From: ' . $validated['full_name'] . (!empty($validated['company_name']) ? ' (' . $validated['company_name'] . ')' : ''),
-                'Email: ' . $validated['email'],
-                'Phone: ' . ($validated['phone'] ?: 'N/A'),
-                'Subject: ' . $validated['subject'],
-                ...(!empty($validated['related_part_number']) ? ['Related Product / SKU: ' . $validated['related_part_number']] : []),
+                'PLANEC CO., LTD — CLIENT INQUIRY ('.$referenceCode.')',
+                'Type: '.$validated['inquiry_type'],
+                'From: '.$validated['full_name'].(! empty($validated['company_name']) ? ' ('.$validated['company_name'].')' : ''),
+                'Email: '.$validated['email'],
+                'Phone: '.($validated['phone'] ?: 'N/A'),
+                'Subject: '.$validated['subject'],
+                ...(! empty($validated['related_part_number']) ? ['Related Product / SKU: '.$validated['related_part_number']] : []),
                 '',
                 $validated['message'],
             ]);
             Mail::raw($plainBody, function ($message) use ($salesEmail, $referenceCode, $validated) {
                 $message->to($salesEmail)
                     ->replyTo($validated['email'], $validated['full_name'])
-                    ->subject('[PLANEC Inquiry ' . $referenceCode . '] ' . $validated['subject']);
+                    ->subject('[PLANEC Inquiry '.$referenceCode.'] '.$validated['subject']);
             });
             $mailSent = true;
         } catch (\Throwable $e) {
-            Log::warning('PLANEC inquiry email dispatch skipped/failed: ' . $e->getMessage());
+            Log::warning('PLANEC inquiry email dispatch skipped/failed: '.$e->getMessage());
         }
 
         return response()->json([
@@ -157,17 +155,18 @@ class InquiryController extends Controller
     public function contact(Request $request): JsonResponse
     {
         $normalized = $request->all();
-        if (!isset($normalized['full_name']) && isset($normalized['name'])) {
+        if (! isset($normalized['full_name']) && isset($normalized['name'])) {
             $normalized['full_name'] = $normalized['name'];
         }
         if (empty($normalized['subject'])) {
             $normalized['subject'] = 'General Engineering Inquiry';
         }
-        if (empty($normalized['inquiry_type']) || !in_array($normalized['inquiry_type'], self::ALLOWED_INQUIRY_TYPES, true)) {
+        if (empty($normalized['inquiry_type']) || ! in_array($normalized['inquiry_type'], self::ALLOWED_INQUIRY_TYPES, true)) {
             $normalized['inquiry_type'] = 'General Inquiry';
         }
 
         $request->replace($normalized);
+
         return $this->storeContactInquiry($request);
     }
 
@@ -191,7 +190,7 @@ class InquiryController extends Controller
         }
 
         if ($search !== '') {
-            $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%';
+            $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $search).'%';
             $query->where(function ($q) use ($like) {
                 $q->where('full_name', 'like', $like)
                     ->orWhere('company_name', 'like', $like)
@@ -254,16 +253,16 @@ class InquiryController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $brandsText = !empty($validated['brands']) ? implode(', ', $validated['brands']) : 'General Portfolio';
+        $brandsText = ! empty($validated['brands']) ? implode(', ', $validated['brands']) : 'General Portfolio';
 
         $text = implode("\n", [
             '<b>PLANEC CO., LTD — NEW PARTNER APPLICATION</b>',
-            '<b>Company:</b> ' . e($validated['companyName']),
-            '<b>Contact:</b> ' . e($validated['contactPerson']),
-            '<b>Phone / Telegram:</b> ' . e($validated['phone']),
-            '<b>Email:</b> ' . e($validated['email']),
-            '<b>Brands of Interest:</b> ' . e($brandsText),
-            '<b>Notes:</b> ' . e($validated['notes'] ?: '—'),
+            '<b>Company:</b> '.e($validated['companyName']),
+            '<b>Contact:</b> '.e($validated['contactPerson']),
+            '<b>Phone / Telegram:</b> '.e($validated['phone']),
+            '<b>Email:</b> '.e($validated['email']),
+            '<b>Brands of Interest:</b> '.e($brandsText),
+            '<b>Notes:</b> '.e($validated['notes'] ?: '—'),
         ]);
 
         $tg = $this->telegram->sendCustomMessage($text);
@@ -295,7 +294,7 @@ class InquiryController extends Controller
 
         $sender = $request->user()?->name ?: 'Admin';
         $res = $this->telegram->sendCustomMessage(
-            "<b>PLANEC CO., LTD — TELEGRAM TEST ALERT</b>\nTriggered by: " . e($sender) . "\nTimestamp: " . now()->toDateTimeString()
+            "<b>PLANEC CO., LTD — TELEGRAM TEST ALERT</b>\nTriggered by: ".e($sender)."\nTimestamp: ".now()->toDateTimeString()
         );
 
         return response()->json([

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port 3000 --host 0.0.0.0 --open",
     "build": "vite build",
-    "preview": "vite preview --port 3000 --host 0.0.0.0"
+    "preview": "vite preview --port 3000 --host 0.0.0.0",
+    "test": "npm run build"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.1.3",

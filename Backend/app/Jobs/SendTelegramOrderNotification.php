@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\Quotation;
 use App\Models\TelegramNotificationLog;
 use App\Services\Telegram\TelegramBotService;
 use App\Services\Telegram\TelegramMessageFormatter;
@@ -22,11 +23,10 @@ class SendTelegramOrderNotification implements ShouldQueue
     use SerializesModels;
 
     public int $tries = 4;
+
     public int $maxExceptions = 4;
 
-    public function __construct(public readonly int $logId)
-    {
-    }
+    public function __construct(public readonly int $logId) {}
 
     /**
      * Exponential backoff intervals (in seconds) for transient Telegram failures.
@@ -41,7 +41,7 @@ class SendTelegramOrderNotification implements ShouldQueue
     public function handle(TelegramBotService $botService, TelegramMessageFormatter $formatter): void
     {
         $log = TelegramNotificationLog::find($this->logId);
-        if (!$log) {
+        if (! $log) {
             return;
         }
 
@@ -50,7 +50,7 @@ class SendTelegramOrderNotification implements ShouldQueue
             return;
         }
 
-        if (!$botService->isEnabled()) {
+        if (! $botService->isEnabled()) {
             $log->update([
                 'status' => TelegramNotificationLog::STATUS_FAILED,
                 'error_message' => 'Telegram notifications are disabled (TELEGRAM_ENABLED=false).',
@@ -60,10 +60,10 @@ class SendTelegramOrderNotification implements ShouldQueue
         }
 
         $chatId = trim((string) ($log->chat_id ?? ''));
-        if ($chatId === '' || !preg_match('/^-\d+$/', $chatId)) {
+        if ($chatId === '' || ! preg_match('/^-\d+$/', $chatId)) {
             $log->update([
                 'status' => TelegramNotificationLog::STATUS_FAILED,
-                'error_message' => 'Invalid or missing Telegram group chat ID for destination "' . $log->destination . '".',
+                'error_message' => 'Invalid or missing Telegram group chat ID for destination "'.$log->destination.'".',
             ]);
 
             return;
@@ -77,9 +77,9 @@ class SendTelegramOrderNotification implements ShouldQueue
         if ($log->destination === TelegramNotificationLog::DESTINATION_INTERNAL
             && in_array($log->notification_type, [TelegramNotificationLog::TYPE_ORDER, TelegramNotificationLog::TYPE_QUOTATION], true)) {
             $photoPaths = $formatter->resolveOrderImagePaths($log->quotation);
-            if (!empty($photoPaths)) {
+            if (! empty($photoPaths)) {
                 $shortCaption = $formatter->buildShortOrderCaption(
-                    $log->quotation ?? new \App\Models\Quotation(),
+                    $log->quotation ?? new Quotation,
                     $log->order_number
                 );
             }
@@ -95,7 +95,7 @@ class SendTelegramOrderNotification implements ShouldQueue
                 'sent_at' => now(),
             ];
 
-            if (!empty($result['migrated_to_chat_id'])) {
+            if (! empty($result['migrated_to_chat_id'])) {
                 $updateData['chat_id'] = (string) $result['migrated_to_chat_id'];
             }
 
@@ -104,7 +104,7 @@ class SendTelegramOrderNotification implements ShouldQueue
             // Keep legacy columns on quotations synchronized when internal or primary notification succeeds
             if ($log->quotation_id) {
                 $quotation = $log->quotation;
-                if ($quotation && (!$quotation->telegram_sent || $log->destination === TelegramNotificationLog::DESTINATION_INTERNAL)) {
+                if ($quotation && (! $quotation->telegram_sent || $log->destination === TelegramNotificationLog::DESTINATION_INTERNAL)) {
                     $quotation->update([
                         'telegram_sent' => true,
                         'telegram_message_id' => $result['message_id'] ?: $quotation->telegram_message_id,
@@ -141,7 +141,7 @@ class SendTelegramOrderNotification implements ShouldQueue
         }
 
         // Permanent configuration/permission errors must NOT retry infinitely
-        if (!$isRetryable) {
+        if (! $isRetryable) {
             $log->update([
                 'status' => TelegramNotificationLog::STATUS_FAILED,
                 'error_message' => $safeError,
@@ -169,7 +169,7 @@ class SendTelegramOrderNotification implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         $log = TelegramNotificationLog::find($this->logId);
-        if (!$log || $log->status === TelegramNotificationLog::STATUS_SENT) {
+        if (! $log || $log->status === TelegramNotificationLog::STATUS_SENT) {
             return;
         }
 

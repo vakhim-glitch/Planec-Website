@@ -165,7 +165,7 @@ class ProductController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        if (array_key_exists('stock_qty', $validated) && !array_key_exists('availability', $validated)) {
+        if (array_key_exists('stock_qty', $validated) && ! array_key_exists('availability', $validated)) {
             $validated['availability'] = $this->deriveAvailability((int) $validated['stock_qty'], $product->availability);
         }
 
@@ -226,7 +226,7 @@ class ProductController extends Controller
         $product->model_3d_name = $stored['name'];
         $product->model_3d_size = $stored['size'];
         $product->has_3d = true;
-        if (!empty($validated['model_3d_type'])) {
+        if (! empty($validated['model_3d_type'])) {
             $product->model_3d_type = $validated['model_3d_type'];
         }
         $product->save();
@@ -289,7 +289,7 @@ class ProductController extends Controller
         };
 
         $product->stock_qty = $nextQty;
-        $product->availability = !empty($validated['availability'])
+        $product->availability = ! empty($validated['availability'])
             ? $validated['availability']
             : $this->deriveAvailability($nextQty, $product->availability);
         $product->save();
@@ -327,7 +327,7 @@ class ProductController extends Controller
     {
         $safeBase = Str::slug($partNumber) ?: 'product';
         $ext = strtolower($file->extension() ?: 'png');
-        $filename = $safeBase . '-' . time() . '-' . Str::random(6) . '.' . $ext;
+        $filename = $safeBase.'-'.time().'-'.Str::random(6).'.'.$ext;
         $path = $file->storeAs('products/images', $filename, 'public');
 
         return Storage::url($path);
@@ -335,11 +335,11 @@ class ProductController extends Controller
 
     private function deleteLocalProductImage(?string $imageUrl): void
     {
-        if (!$imageUrl || !str_starts_with($imageUrl, '/storage/products/images/')) {
+        if (! $imageUrl || ! str_starts_with($imageUrl, '/storage/products/images/')) {
             return;
         }
         $relative = ltrim(str_replace('/storage/', '', $imageUrl), '/');
-        if (str_starts_with($relative, 'products/images/') && !str_contains($relative, '..')) {
+        if (str_starts_with($relative, 'products/images/') && ! str_contains($relative, '..')) {
             Storage::disk('public')->delete($relative);
         }
     }
@@ -348,12 +348,12 @@ class ProductController extends Controller
     {
         $origName = (string) $file->getClientOriginalName();
         $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-        if (!in_array($ext, ['glb', 'gltf'], true)) {
+        if (! in_array($ext, ['glb', 'gltf'], true)) {
             abort(422, 'Invalid 3D model format. Upload .glb or .gltf files only.');
         }
 
         $rawPath = $file->getRealPath();
-        if (!$rawPath || !is_readable($rawPath)) {
+        if (! $rawPath || ! is_readable($rawPath)) {
             abort(422, 'Unable to read uploaded 3D model file.');
         }
 
@@ -364,13 +364,13 @@ class ProductController extends Controller
             }
         } else {
             $decoded = json_decode((string) file_get_contents($rawPath), true);
-            if (!is_array($decoded) || empty($decoded['asset']['version'])) {
+            if (! is_array($decoded) || empty($decoded['asset']['version'])) {
                 abort(422, 'Invalid .gltf JSON file: missing asset.version.');
             }
         }
 
         $safeBase = Str::slug($partNumber) ?: 'product-3d';
-        $filename = $safeBase . '-' . time() . '-' . Str::random(6) . '.' . $ext;
+        $filename = $safeBase.'-'.time().'-'.Str::random(6).'.'.$ext;
         $path = $file->storeAs('products/models', $filename, 'public');
 
         return [
@@ -382,11 +382,11 @@ class ProductController extends Controller
 
     private function deleteLocalProductModel3D(?string $modelUrl): void
     {
-        if (!$modelUrl || !str_starts_with($modelUrl, '/storage/products/models/')) {
+        if (! $modelUrl || ! str_starts_with($modelUrl, '/storage/products/models/')) {
             return;
         }
         $relative = ltrim(str_replace('/storage/', '', $modelUrl), '/');
-        if (str_starts_with($relative, 'products/models/') && !str_contains($relative, '..')) {
+        if (str_starts_with($relative, 'products/models/') && ! str_contains($relative, '..')) {
             Storage::disk('public')->delete($relative);
         }
     }
@@ -408,13 +408,14 @@ class ProductController extends Controller
         if ($stockQty <= 5) {
             return 'Low Stock (Phnom Penh)';
         }
+
         return 'In Stock (Phnom Penh)';
     }
 
     private function authorizeStaff(Request $request): void
     {
         $role = strtolower((string) ($request->user()?->role ?? ''));
-        if (!in_array($role, ['admin', 'sales', 'accountant'], true)) {
+        if (! in_array($role, ['admin', 'sales', 'accountant'], true)) {
             abort(403, 'Staff authorization required.');
         }
     }

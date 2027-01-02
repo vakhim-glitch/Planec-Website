@@ -52,7 +52,7 @@ class Partner extends Model
      */
     public function getLogoUrlAttribute(): ?string
     {
-        if (!$this->logo) {
+        if (! $this->logo) {
             return null;
         }
 
@@ -60,6 +60,6 @@ class Partner extends Model
             return $this->logo;
         }
 
-        return asset('storage/' . ltrim($this->logo, '/'));
+        return asset('storage/'.ltrim($this->logo, '/'));
     }
 }

@@ -55,16 +55,16 @@ class TelegramMessageFormatter
             '🛒 <b>NEW PLANEC ORDER</b>',
             '━━━━━━━━━━━━━━━━━━━━',
             '<b>Order Information</b>',
-            '• <b>Order No:</b> <code>' . $this->escape($orderNumber) . '</code>',
+            '• <b>Order No:</b> <code>'.$this->escape($orderNumber).'</code>',
         ];
 
         if ($order && $quotation->quotation_number && $quotation->quotation_number !== $order->order_number) {
-            $lines[] = '• <b>Quotation Ref:</b> <code>' . $this->escape($quotation->quotation_number) . '</code>';
+            $lines[] = '• <b>Quotation Ref:</b> <code>'.$this->escape($quotation->quotation_number).'</code>';
         }
 
-        $lines[] = '• <b>Date &amp; Time:</b> ' . $this->escape($timestamp);
-        $lines[] = '• <b>Order Status:</b> ' . $this->escape($status);
-        $lines[] = '• <b>Payment Status:</b> ' . $this->escape($quotation->payment_status ?: 'Unpaid');
+        $lines[] = '• <b>Date &amp; Time:</b> '.$this->escape($timestamp);
+        $lines[] = '• <b>Order Status:</b> '.$this->escape($status);
+        $lines[] = '• <b>Payment Status:</b> '.$this->escape($quotation->payment_status ?: 'Unpaid');
 
         $lines = array_merge($lines, $this->buildCustomerSection($quotation, $customerType, $deliveryAddress));
         $lines = array_merge($lines, $this->buildItemsSection($quotation));
@@ -78,7 +78,7 @@ class TelegramMessageFormatter
 
         if ($destination !== null) {
             $lines[] = '';
-            $lines[] = '<i>Channel: ' . $this->escape($this->formatDestinationLabel($destination)) . '</i>';
+            $lines[] = '<i>Channel: '.$this->escape($this->formatDestinationLabel($destination)).'</i>';
         }
 
         return implode("\n", $lines);
@@ -102,14 +102,14 @@ class TelegramMessageFormatter
             $header,
             '━━━━━━━━━━━━━━━━━━━━',
             '<b>Quotation Information</b>',
-            '• <b>Quotation No:</b> <code>' . $this->escape($quotation->quotation_number) . '</code>',
-            '• <b>Date &amp; Time:</b> ' . $this->escape($timestamp),
-            '• <b>Status:</b> ' . $this->escape($quotation->status ?: 'Pending'),
-            '• <b>Payment Status:</b> ' . $this->escape($quotation->payment_status ?: 'Unpaid'),
+            '• <b>Quotation No:</b> <code>'.$this->escape($quotation->quotation_number).'</code>',
+            '• <b>Date &amp; Time:</b> '.$this->escape($timestamp),
+            '• <b>Status:</b> '.$this->escape($quotation->status ?: 'Pending'),
+            '• <b>Payment Status:</b> '.$this->escape($quotation->payment_status ?: 'Unpaid'),
         ];
 
         if ($actorName !== null && trim($actorName) !== '') {
-            $lines[] = '• <b>Triggered By:</b> ' . $this->escape($actorName);
+            $lines[] = '• <b>Triggered By:</b> '.$this->escape($actorName);
         }
 
         $lines = array_merge($lines, $this->buildCustomerSection($quotation, $customerType, $quotation->address));
@@ -124,7 +124,7 @@ class TelegramMessageFormatter
 
         if ($destination !== null) {
             $lines[] = '';
-            $lines[] = '<i>Channel: ' . $this->escape($this->formatDestinationLabel($destination)) . '</i>';
+            $lines[] = '<i>Channel: '.$this->escape($this->formatDestinationLabel($destination)).'</i>';
         }
 
         return implode("\n", $lines);
@@ -140,33 +140,33 @@ class TelegramMessageFormatter
         $quotation->loadMissing(['items', 'user']);
 
         $statusChange = ($previousStatus && $previousStatus !== $quotation->status)
-            ? $this->escape($previousStatus) . ' → <b>' . $this->escape($quotation->status) . '</b>'
-            : '<b>' . $this->escape($quotation->status) . '</b>';
+            ? $this->escape($previousStatus).' → <b>'.$this->escape($quotation->status).'</b>'
+            : '<b>'.$this->escape($quotation->status).'</b>';
 
         $lines = [
             '🔔 <b>PLANEC ORDER / QUOTATION UPDATE</b>',
             '━━━━━━━━━━━━━━━━━━━━',
-            '• <b>Reference No:</b> <code>' . $this->escape($quotation->quotation_number) . '</code>',
-            '• <b>Account Type:</b> ' . $this->escape($this->formatAccountTypeLabel($customerType)),
-            '• <b>Status:</b> ' . $statusChange,
-            '• <b>Payment:</b> ' . $this->escape($quotation->payment_status ?: 'Unpaid'),
-            '• <b>Customer:</b> ' . $this->escape($quotation->customer_name)
-                . (!empty($quotation->company_name) ? ' (' . $this->escape($quotation->company_name) . ')' : ''),
-            '• <b>Phone / Telegram:</b> ' . $this->escape($quotation->telegram_contact ?: $quotation->phone),
-            '• <b>Line Items:</b> ' . $quotation->items->count() . ' SKU(s)',
-            '• <b>Grand Total:</b> <b>$' . number_format((float) $quotation->total, 2) . '</b>',
+            '• <b>Reference No:</b> <code>'.$this->escape($quotation->quotation_number).'</code>',
+            '• <b>Account Type:</b> '.$this->escape($this->formatAccountTypeLabel($customerType)),
+            '• <b>Status:</b> '.$statusChange,
+            '• <b>Payment:</b> '.$this->escape($quotation->payment_status ?: 'Unpaid'),
+            '• <b>Customer:</b> '.$this->escape($quotation->customer_name)
+                .(! empty($quotation->company_name) ? ' ('.$this->escape($quotation->company_name).')' : ''),
+            '• <b>Phone / Telegram:</b> '.$this->escape($quotation->telegram_contact ?: $quotation->phone),
+            '• <b>Line Items:</b> '.$quotation->items->count().' SKU(s)',
+            '• <b>Grand Total:</b> <b>$'.number_format((float) $quotation->total, 2).'</b>',
         ];
 
         if ((float) $quotation->discount > 0) {
-            $lines[] = '• <b>Discount:</b> -$' . number_format((float) $quotation->discount, 2);
+            $lines[] = '• <b>Discount:</b> -$'.number_format((float) $quotation->discount, 2);
         }
 
         if ($actorName !== null && trim($actorName) !== '') {
-            $lines[] = '• <b>Updated By:</b> ' . $this->escape($actorName);
+            $lines[] = '• <b>Updated By:</b> '.$this->escape($actorName);
         }
 
         if ($note !== null && trim($note) !== '') {
-            $lines[] = '• <b>Note:</b> ' . $this->escape($note);
+            $lines[] = '• <b>Note:</b> '.$this->escape($note);
         }
 
         return implode("\n", $lines);
@@ -177,10 +177,10 @@ class TelegramMessageFormatter
         return implode("\n", [
             '✅ <b>PLANEC TELEGRAM DIAGNOSTIC TEST</b>',
             '━━━━━━━━━━━━━━━━━━━━',
-            '• <b>Destination Key:</b> <code>' . $this->escape($destination) . '</code>',
-            '• <b>Target Group:</b> ' . $this->escape($groupName),
-            '• <b>Triggered By:</b> ' . $this->escape($triggeredBy),
-            '• <b>Timestamp:</b> ' . $this->escape(now()->format('Y-m-d H:i:s')),
+            '• <b>Destination Key:</b> <code>'.$this->escape($destination).'</code>',
+            '• <b>Target Group:</b> '.$this->escape($groupName),
+            '• <b>Triggered By:</b> '.$this->escape($triggeredBy),
+            '• <b>Timestamp:</b> '.$this->escape(now()->format('Y-m-d H:i:s')),
             '',
             'If you can read this message, PLANEC_Bot (@PLANEC_Cambodia_Bot) is connected and authorized to post in this group.',
         ]);
@@ -194,18 +194,18 @@ class TelegramMessageFormatter
         $lines = [
             '',
             '<b>Customer Information</b>',
-            '• <b>Account Type:</b> ' . $this->escape($this->formatAccountTypeLabel($customerType)),
-            '• <b>Full Name:</b> ' . $this->escape($quotation->customer_name),
-            '• <b>Company:</b> ' . $this->escape($quotation->company_name, 'End User / Individual'),
-            '• <b>Phone:</b> ' . $this->escape($quotation->phone),
+            '• <b>Account Type:</b> '.$this->escape($this->formatAccountTypeLabel($customerType)),
+            '• <b>Full Name:</b> '.$this->escape($quotation->customer_name),
+            '• <b>Company:</b> '.$this->escape($quotation->company_name, 'End User / Individual'),
+            '• <b>Phone:</b> '.$this->escape($quotation->phone),
         ];
 
-        if (!empty($quotation->telegram_contact) && $quotation->telegram_contact !== $quotation->phone) {
-            $lines[] = '• <b>Telegram:</b> ' . $this->escape($quotation->telegram_contact);
+        if (! empty($quotation->telegram_contact) && $quotation->telegram_contact !== $quotation->phone) {
+            $lines[] = '• <b>Telegram:</b> '.$this->escape($quotation->telegram_contact);
         }
 
-        $lines[] = '• <b>Email:</b> ' . $this->escape($quotation->email, 'Not provided');
-        $lines[] = '• <b>Delivery Address:</b> ' . $this->escape($address, 'Not provided');
+        $lines[] = '• <b>Email:</b> '.$this->escape($quotation->email, 'Not provided');
+        $lines[] = '• <b>Delivery Address:</b> '.$this->escape($address, 'Not provided');
 
         return $lines;
     }
@@ -217,16 +217,16 @@ class TelegramMessageFormatter
     {
         $lines = [
             '',
-            '<b>Items Summary (' . $quotation->items->count() . ' SKU)</b>',
+            '<b>Items Summary ('.$quotation->items->count().' SKU)</b>',
         ];
 
         foreach ($quotation->items as $idx => $item) {
             $brand = trim((string) ($item->brand ?? ''));
-            $brandSuffix = $brand !== '' ? ' [' . $this->escape($brand) . ']' : '';
+            $brandSuffix = $brand !== '' ? ' ['.$this->escape($brand).']' : '';
             $unit = trim((string) ($item->unit ?? 'pcs')) ?: 'pcs';
 
             $lines[] = sprintf(
-                '%d. <b>%s</b>%s' . "\n" . '   %s' . "\n" . '   Qty: %d %s × $%s = <b>$%s</b>',
+                '%d. <b>%s</b>%s'."\n".'   %s'."\n".'   Qty: %d %s × $%s = <b>$%s</b>',
                 $idx + 1,
                 $this->escape($item->part_number),
                 $brandSuffix,
@@ -251,18 +251,18 @@ class TelegramMessageFormatter
         $lines = [
             '',
             '<b>Totals</b>',
-            '• <b>Subtotal:</b> $' . number_format((float) $quotation->subtotal, 2),
+            '• <b>Subtotal:</b> $'.number_format((float) $quotation->subtotal, 2),
         ];
 
         if ((float) $quotation->discount > 0) {
-            $lines[] = '• <b>Discount:</b> -$' . number_format((float) $quotation->discount, 2);
+            $lines[] = '• <b>Discount:</b> -$'.number_format((float) $quotation->discount, 2);
         }
 
         if ((float) $quotation->vat_amount > 0) {
-            $lines[] = '• <b>VAT (10%):</b> $' . number_format((float) $quotation->vat_amount, 2);
+            $lines[] = '• <b>VAT (10%):</b> $'.number_format((float) $quotation->vat_amount, 2);
         }
 
-        $lines[] = '• <b>Grand Total:</b> <b>$' . number_format($grandTotal, 2) . '</b>';
+        $lines[] = '• <b>Grand Total:</b> <b>$'.number_format($grandTotal, 2).'</b>';
 
         return $lines;
     }
@@ -274,12 +274,12 @@ class TelegramMessageFormatter
 
         return implode("\n", [
             '🛒 <b>NEW PLANEC ORDER / QUOTATION</b>',
-            '• <b>Ref:</b> <code>' . $this->escape($reference) . '</code>',
-            '• <b>Customer:</b> ' . $this->escape($quotation->customer_name)
-                . (!empty($quotation->company_name) ? ' (' . $this->escape($quotation->company_name) . ')' : ''),
-            '• <b>Phone/Telegram:</b> ' . $this->escape($quotation->telegram_contact ?: $quotation->phone),
-            '• <b>Items:</b> ' . $quotation->items->count() . ' SKU(s)',
-            '• <b>Grand Total:</b> <b>$' . number_format($total, 2) . '</b>',
+            '• <b>Ref:</b> <code>'.$this->escape($reference).'</code>',
+            '• <b>Customer:</b> '.$this->escape($quotation->customer_name)
+                .(! empty($quotation->company_name) ? ' ('.$this->escape($quotation->company_name).')' : ''),
+            '• <b>Phone/Telegram:</b> '.$this->escape($quotation->telegram_contact ?: $quotation->phone),
+            '• <b>Items:</b> '.$quotation->items->count().' SKU(s)',
+            '• <b>Grand Total:</b> <b>$'.number_format($total, 2).'</b>',
             '',
             '<i>Full itemized order details follow.</i>',
         ]);
@@ -312,7 +312,9 @@ class TelegramMessageFormatter
         }
 
         foreach ($rawItems as $item) {
-            if (!is_array($item)) continue;
+            if (! is_array($item)) {
+                continue;
+            }
             $imageUrl = trim((string) ($item['image_url'] ?? $item['imageUrl'] ?? ''));
             if ($imageUrl !== '') {
                 $candidates[] = $imageUrl;
@@ -333,7 +335,7 @@ class TelegramMessageFormatter
         $resolved = [];
         foreach ($candidates as $candidate) {
             $path = $this->resolveLocalImagePath($candidate);
-            if ($path !== '' && !in_array($path, $resolved, true)) {
+            if ($path !== '' && ! in_array($path, $resolved, true)) {
                 $resolved[] = $path;
             }
             if (count($resolved) >= 3) {
@@ -366,7 +368,7 @@ class TelegramMessageFormatter
         if (str_starts_with($relative, 'storage/')) {
             $relative = substr($relative, strlen('storage/'));
         } elseif (str_contains($relative, '/assets/')) {
-            $relative = 'assets/' . substr($relative, strpos($relative, '/assets/') + strlen('/assets/'));
+            $relative = 'assets/'.substr($relative, strpos($relative, '/assets/') + strlen('/assets/'));
         }
 
         if ($relative === '' || str_contains($relative, '..')) {
@@ -374,13 +376,13 @@ class TelegramMessageFormatter
         }
 
         $bases = [
-            $backendRoot . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR,
-            $workspaceRoot . DIRECTORY_SEPARATOR . 'Frontend' . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR,
-            $backendRoot . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR,
+            $backendRoot.DIRECTORY_SEPARATOR.'storage'.DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR,
+            $workspaceRoot.DIRECTORY_SEPARATOR.'Frontend'.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR,
+            $backendRoot.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR,
         ];
 
         foreach ($bases as $base) {
-            $full = $base . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            $full = $base.str_replace('/', DIRECTORY_SEPARATOR, $relative);
             if (is_file($full) && is_readable($full)) {
                 return $full;
             }

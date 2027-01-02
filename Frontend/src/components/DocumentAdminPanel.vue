@@ -1,5 +1,9 @@
 <template>
-  <div class="space-y-6" data-testid="document-admin-panel">
+  <div
+    class="document-management space-y-6"
+    :class="{ 'document-management--dark': ui.darkMode }"
+    data-testid="document-admin-panel"
+  >
     <!-- Top Section Header -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -494,29 +498,41 @@
     </div>
 
     <!-- Bottom Management Table: Edit or Delete Documents -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-[#0B2A4A]">
-            {{ ui.tx('Manage Product Documents', 'គ្រប់គ្រងឯកសារផលិតផល') }} ({{ filteredManagedRows.length }})
-          </h3>
-          <p class="text-[11px] text-slate-500">
-            {{ ui.tx('Edit document links, replace PDFs, or delete a document (catalog SKUs revert to "PDF Not Found").', 'កែសម្រួលតំណឯកសារ ប្តូរ PDF ឬលុបឯកសារ។') }}
-          </p>
+    <div class="document-manager-card">
+      <div class="document-manager-header">
+        <div class="document-manager-heading">
+          <div class="document-manager-icon" aria-hidden="true">
+            <FileText class="w-5 h-5" />
+          </div>
+          <div>
+            <h3 class="document-manager-title">
+              {{ ui.tx('Manage Product Documents', 'គ្រប់គ្រងឯកសារផលិតផល') }}
+              ({{ docStore.stats.total }})
+            </h3>
+            <p class="document-manager-description">
+              {{ ui.tx('Edit document links, replace PDFs, or delete a document (catalog SKUs revert to "PDF Not Found").', 'កែសម្រួលតំណឯកសារ ប្តូរ PDF ឬលុបឯកសារ។') }}
+            </p>
+          </div>
+        </div>
+        <div class="document-manager-updated" aria-label="Last updated">
+          <Clock3 class="w-3.5 h-3.5" />
+          <span>{{ ui.tx('Last updated', 'បានធ្វើបច្ចុប្បន្នភាព') }}: {{ lastUpdatedLabel }}</span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <input
-            v-model="manageSearch"
-            type="search"
-            aria-label="Filter managed documents"
-            :placeholder="ui.tx('Search Part # or Brand...', 'ស្វែងរកលេខកូដ ឬម៉ាក...')"
-            class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-900 w-48 focus:outline-none focus:border-[#0074C8]"
-          />
+        <div class="document-manager-filters">
+          <label class="document-search-field">
+            <Search class="document-search-icon w-4 h-4" aria-hidden="true" />
+            <input
+              v-model="manageSearch"
+              type="search"
+              aria-label="Filter managed documents"
+              :placeholder="ui.tx('Search Part Number or Brand...', 'ស្វែងរកលេខកូដ ឬម៉ាក...')"
+            />
+          </label>
           <select
             v-model="manageBrand"
             aria-label="Filter managed documents by brand"
-            class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+            class="document-filter-select"
           >
             <option value="ALL">{{ ui.tx('All Brands', 'ម៉ាកទាំងអស់') }}</option>
             <option v-for="b in docStore.directoryBrandOptions" :key="b" :value="b">{{ b }}</option>
@@ -524,7 +540,7 @@
           <select
             v-model="manageStatus"
             aria-label="Filter managed documents by status"
-            class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+            class="document-filter-select"
           >
             <option value="all">{{ ui.tx('All Status', 'ស្ថានភាពទាំងអស់') }}</option>
             <option value="available">{{ ui.tx('Has PDF', 'មានឯកសារ PDF') }}</option>
@@ -536,7 +552,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="bg-[#0B2A4A] text-white text-[11px] font-bold uppercase tracking-wider">
+            <tr class="document-table-head">
               <th class="px-4 py-3">{{ ui.tx('Part Number', 'លេខកូដ') }}</th>
               <th class="px-4 py-3">{{ ui.tx('Brand', 'ម៉ាក') }}</th>
               <th class="px-4 py-3">{{ ui.tx('Type', 'ប្រភេទ') }}</th>
@@ -548,61 +564,64 @@
             <tr
               v-for="row in paginatedManagedRows"
               :key="row.id"
-              class="odd:bg-white even:bg-[#F5F8FC] hover:bg-sky-50/70 transition-colors"
+              class="document-table-row"
             >
-              <td class="px-4 py-2.5 font-mono font-bold text-[#0B2A4A]">
+              <td data-label="Part Number" class="px-4 py-3 font-mono font-bold">
                 {{ row.partNumber }}
               </td>
-              <td class="px-4 py-2.5 text-slate-700 font-medium">
+              <td data-label="Brand" class="px-4 py-3 font-medium">
                 {{ row.brand }}
               </td>
-              <td class="px-4 py-2.5">
-                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[11px]">
+              <td data-label="Type" class="px-4 py-3">
+                <span class="document-type-badge">
                   {{ row.documentType }}
                 </span>
               </td>
-              <td class="px-4 py-2.5">
+              <td data-label="Document Status" class="px-4 py-3">
                 <span
                   v-if="row.pdfUrl && isSafeDocumentUrl(row.pdfUrl)"
-                  class="inline-flex items-center gap-1 text-emerald-700 font-semibold"
+                  class="document-status document-status--available"
                 >
-                  <CheckCircle2 class="w-3.5 h-3.5 shrink-0" />
+                  <CheckCircle2 class="w-4 h-4 shrink-0" />
                   <span>{{ row.sourceKind === 'upload' ? ui.tx('Uploaded PDF', 'PDF បានបញ្ចូល') : ui.tx('Direct PDF Link', 'តំណ PDF ផ្ទាល់') }}</span>
                 </span>
-                <span v-else class="italic text-slate-400">{{ ui.tx('PDF Not Found', 'មិនមាន PDF') }}</span>
+                <span v-else class="document-status document-status--missing">{{ ui.tx('PDF Not Found', 'មិនមាន PDF') }}</span>
               </td>
-              <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-2">
+              <td data-label="Actions" class="document-actions px-4 py-3 text-right whitespace-nowrap">
                 <a
                   v-if="row.pdfUrl && isSafeDocumentUrl(row.pdfUrl)"
                   :href="row.pdfUrl"
                   target="_blank"
                   rel="noopener noreferrer"
                   :aria-label="`Read PDF for ${row.partNumber}`"
-                  class="text-[#0074C8] hover:underline font-bold"
+                  class="document-action document-action--read"
                 >
+                  <ExternalLink class="w-3.5 h-3.5" />
                   {{ ui.tx('Read PDF', 'អាន PDF') }}
                 </a>
                 <button
                   type="button"
                   :aria-label="`Edit document for ${row.partNumber}`"
-                  class="px-2.5 py-1 rounded-md bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0B2A4A] font-bold cursor-pointer"
+                  class="document-action document-action--edit"
                   @click="startEdit(row)"
                 >
+                  <Pencil class="w-3.5 h-3.5" />
                   {{ row.pdfUrl ? ui.tx('Edit', 'កែ') : ui.tx('Attach PDF', 'ភ្ជាប់ PDF') }}
                 </button>
                 <button
                   v-if="row.pdfUrl || !row.isCatalogSku"
                   type="button"
                   :aria-label="`Delete document for ${row.partNumber}`"
-                  class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold cursor-pointer"
+                  class="document-action document-action--delete"
                   @click="handleDelete(row)"
                 >
+                  <Trash2 class="w-3.5 h-3.5" />
                   {{ ui.tx('Delete', 'លុប') }}
                 </button>
               </td>
             </tr>
             <tr v-if="filteredManagedRows.length === 0">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+              <td colspan="5" class="document-empty-state px-4 py-8 text-center">
                 {{ ui.tx('No product documents match your filter.', 'មិនមានឯកសារផលិតផលត្រូវនឹងតម្រងទេ។') }}
               </td>
             </tr>
@@ -613,7 +632,7 @@
       <!-- Pagination Footer -->
       <div
         v-if="filteredManagedRows.length > managePageSize"
-        class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"
+        class="document-pagination px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
       >
         <span>
           {{ ui.tx(`Showing ${(managePage - 1) * managePageSize + 1}–${Math.min(managePage * managePageSize, filteredManagedRows.length)} of ${filteredManagedRows.length}`, `បង្ហាញ ${(managePage - 1) * managePageSize + 1}–${Math.min(managePage * managePageSize, filteredManagedRows.length)} ក្នុងចំណោម ${filteredManagedRows.length}`) }}
@@ -657,7 +676,21 @@
 
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { CheckCircle2, Download, FileText, FileUp, Layers, Link2, Save, Upload } from 'lucide-vue-next';
+import {
+  CheckCircle2,
+  Clock3,
+  Download,
+  ExternalLink,
+  FileText,
+  FileUp,
+  Layers,
+  Link2,
+  Pencil,
+  Save,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-vue-next';
 import DocumentImportModal from './DocumentImportModal.vue';
 import { useDocumentsStore } from '../stores/documents.js';
 import { useCatalogStore } from '../stores/catalog.js';
@@ -721,6 +754,18 @@ const manageStatus = ref('all');
 const managePage = ref(1);
 const managePageSize = 15;
 
+function formatLastUpdated(date) {
+  return new Intl.DateTimeFormat(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
+const lastUpdatedLabel = ref(formatLastUpdated(new Date()));
+
 const missingEntries = computed(() =>
   docStore.entries.filter((e) => !e.pdfUrl || !isSafeDocumentUrl(e.pdfUrl))
 );
@@ -749,6 +794,14 @@ const paginatedManagedRows = computed(() => {
 watch([manageSearch, manageBrand, manageStatus], () => {
   managePage.value = 1;
 });
+
+watch(
+  () => docStore.entries,
+  () => {
+    lastUpdatedLabel.value = formatLastUpdated(new Date());
+  },
+  { deep: true }
+);
 
 function quickFillMissing(event) {
   const pn = event.target.value;
@@ -975,3 +1028,398 @@ async function handleDelete(row) {
     : `Deleted document record for ${row.partNumber}.`;
 }
 </script>
+
+<style scoped>
+.document-management {
+  --dm-page-bg: #f8fafc;
+  --dm-card: #ffffff;
+  --dm-card-border: #dbe3ec;
+  --dm-header: #eef5fb;
+  --dm-header-border: #d7e2ec;
+  --dm-heading: #0b2a4a;
+  --dm-text: #1e293b;
+  --dm-muted: #64748b;
+  --dm-row: #ffffff;
+  --dm-row-alt: #f7fafd;
+  --dm-row-hover: #edf6ff;
+  --dm-table-head: #e8f2fb;
+  --dm-table-head-text: #0b2a4a;
+  --dm-input: #ffffff;
+  --dm-input-border: #cbd5e1;
+  --dm-badge: #edf2f7;
+  --dm-badge-border: #d9e2ec;
+  --dm-badge-text: #334155;
+  --dm-shadow: 0 12px 32px rgba(15, 42, 74, 0.08);
+  --dm-blue: #0074c8;
+  --dm-green: #059669;
+  --dm-red: #dc2626;
+}
+
+.document-management.document-management--dark {
+  --dm-page-bg: #071629;
+  --dm-card: #0d1e35;
+  --dm-card-border: #1e3554;
+  --dm-header: #0f2948;
+  --dm-header-border: #294767;
+  --dm-heading: #ffffff;
+  --dm-text: #f8fafc;
+  --dm-muted: #a7b5c6;
+  --dm-row: #0d1e35;
+  --dm-row-alt: #10243e;
+  --dm-row-hover: #153452;
+  --dm-table-head: #102d50;
+  --dm-table-head-text: #ffffff;
+  --dm-input: #09182b;
+  --dm-input-border: #294767;
+  --dm-badge: #173454;
+  --dm-badge-border: #2a4a69;
+  --dm-badge-text: #dbeafe;
+  --dm-shadow: 0 16px 36px rgba(2, 8, 23, 0.28);
+  --dm-blue: #38aef5;
+  --dm-green: #4ade80;
+  --dm-red: #fb7185;
+}
+
+.document-manager-card {
+  overflow: hidden;
+  border: 1px solid var(--dm-card-border);
+  border-radius: 14px;
+  background: var(--dm-card);
+  box-shadow: var(--dm-shadow);
+  transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.document-manager-header {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--dm-header-border);
+  background: var(--dm-header);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.document-manager-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.document-manager-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--dm-blue) 35%, transparent);
+  border-radius: 10px;
+  color: var(--dm-blue);
+  background: color-mix(in srgb, var(--dm-blue) 10%, transparent);
+}
+
+.document-manager-title {
+  margin: 0;
+  color: var(--dm-heading);
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.document-manager-description {
+  margin: 4px 0 0;
+  color: var(--dm-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.document-manager-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  color: var(--dm-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.document-manager-filters {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.document-search-field {
+  position: relative;
+  width: 290px;
+  max-width: 100%;
+}
+
+.document-search-field input,
+.document-filter-select {
+  height: 40px;
+  border: 1px solid var(--dm-input-border);
+  border-radius: 8px;
+  background: var(--dm-input);
+  color: var(--dm-text);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 240ms ease;
+}
+
+.document-search-field input {
+  width: 100%;
+  padding: 0 12px 0 38px;
+}
+
+.document-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: var(--dm-muted);
+}
+
+.document-filter-select {
+  min-width: 150px;
+  padding: 0 34px 0 12px;
+  cursor: pointer;
+}
+
+.document-search-field input:focus,
+.document-filter-select:focus {
+  border-color: var(--dm-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dm-blue) 18%, transparent);
+}
+
+.document-table-head {
+  height: 48px;
+  background: var(--dm-table-head);
+  color: var(--dm-table-head-text);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.document-table-row {
+  background: var(--dm-row);
+  color: var(--dm-text);
+  border-bottom: 1px solid var(--dm-card-border);
+  transition: background-color 150ms ease, color 240ms ease;
+}
+
+.document-table-row:nth-child(even) {
+  background: var(--dm-row-alt);
+}
+
+.document-table-row:hover {
+  background: var(--dm-row-hover);
+}
+
+.document-type-badge {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  border: 1px solid var(--dm-badge-border);
+  border-radius: 6px;
+  background: var(--dm-badge);
+  padding: 3px 9px;
+  color: var(--dm-badge-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.document-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.document-status--available {
+  color: var(--dm-green);
+}
+
+.document-status--missing {
+  color: var(--dm-muted);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.document-actions {
+  display: table-cell;
+}
+
+.document-action {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: 7px;
+  border-radius: 7px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.document-action:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dm-blue) 25%, transparent);
+}
+
+.document-action:active {
+  transform: translateY(1px);
+}
+
+.document-action--read {
+  border: 1px solid var(--dm-blue);
+  background: var(--dm-blue);
+  color: #ffffff;
+}
+
+.document-action--read:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--dm-blue) 24%, transparent);
+}
+
+.document-action--edit {
+  border: 1px solid var(--dm-blue);
+  background: transparent;
+  color: var(--dm-blue);
+}
+
+.document-action--edit:hover {
+  background: color-mix(in srgb, var(--dm-blue) 12%, transparent);
+}
+
+.document-action--delete {
+  border: 1px solid var(--dm-red);
+  background: transparent;
+  color: var(--dm-red);
+}
+
+.document-action--delete:hover {
+  background: color-mix(in srgb, var(--dm-red) 12%, transparent);
+}
+
+.document-empty-state {
+  color: var(--dm-muted);
+  background: var(--dm-row);
+}
+
+.document-pagination {
+  border-top: 1px solid var(--dm-card-border);
+  background: var(--dm-row-alt);
+  color: var(--dm-muted);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.document-pagination button {
+  border-color: var(--dm-input-border) !important;
+  background: var(--dm-input) !important;
+  color: var(--dm-text) !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.document-pagination button:not(:disabled):hover {
+  border-color: var(--dm-blue) !important;
+}
+
+.document-pagination span {
+  color: var(--dm-text);
+}
+
+@media (max-width: 900px) {
+  .document-manager-header {
+    grid-template-columns: 1fr;
+  }
+
+  .document-manager-updated {
+    justify-self: start;
+  }
+
+  .document-manager-filters {
+    flex-wrap: wrap;
+  }
+
+  .document-search-field {
+    width: 100%;
+  }
+
+  .document-filter-select {
+    flex: 1 1 180px;
+  }
+}
+
+@media (max-width: 640px) {
+  .document-manager-header {
+    padding: 16px;
+  }
+
+  .document-manager-heading {
+    align-items: flex-start;
+  }
+
+  .document-manager-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .document-filter-select {
+    width: 100%;
+  }
+
+  .document-manager-card table,
+  .document-manager-card tbody,
+  .document-manager-card tr,
+  .document-manager-card td {
+    display: block;
+  }
+
+  .document-manager-card thead {
+    display: none;
+  }
+
+  .document-table-row {
+    padding: 10px 16px;
+  }
+
+  .document-table-row td {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    text-align: right;
+  }
+
+  .document-table-row td::before {
+    content: attr(data-label);
+    color: var(--dm-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .document-actions {
+    flex-wrap: wrap;
+  }
+
+  .document-action {
+    margin: 4px 0 4px 6px;
+  }
+}
+</style>

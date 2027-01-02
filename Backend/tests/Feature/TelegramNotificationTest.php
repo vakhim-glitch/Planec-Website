@@ -19,8 +19,11 @@ class TelegramNotificationTest extends TestCase
     use RefreshDatabase;
 
     private const FAKE_TOKEN = '123456789:FAKE_TEST_TOKEN_DO_NOT_EXPOSURE_XYZ';
+
     private const INTERNAL_CHAT_ID = '-5391437207';
+
     private const RESELLER_CHAT_ID = '-1002003004001';
+
     private const NUSER_CHAT_ID = '-1002003004002';
 
     protected function setUp(): void
@@ -321,7 +324,7 @@ class TelegramNotificationTest extends TestCase
             'https://api.telegram.org/*' => Http::response([
                 'ok' => false,
                 'error_code' => 401,
-                'description' => 'Unauthorized for bot' . self::FAKE_TOKEN,
+                'description' => 'Unauthorized for bot'.self::FAKE_TOKEN,
             ], 401),
         ]);
 
@@ -457,7 +460,7 @@ class TelegramNotificationTest extends TestCase
      */
     public function test_html_special_characters_are_properly_escaped_in_telegram_messages(): void
     {
-        $formatter = new TelegramMessageFormatter();
+        $formatter = new TelegramMessageFormatter;
         $escaped = $formatter->escape('<script>alert("xss")</script> & A > B');
 
         $this->assertStringNotContainsString('<script>', $escaped);
@@ -514,7 +517,7 @@ class TelegramNotificationTest extends TestCase
 
     public function test_photo_dispatch_respects_caption_limit_and_sends_full_details(): void
     {
-        $imagePath = dirname(__DIR__, 3) . '/Frontend/public/assets/catalog/cabling.jpg';
+        $imagePath = dirname(__DIR__, 3).'/Frontend/public/assets/catalog/cabling.jpg';
         $this->assertFileExists($imagePath);
 
         Http::fake([
@@ -528,7 +531,7 @@ class TelegramNotificationTest extends TestCase
             ], 200),
         ]);
 
-        $fullMessage = '<b>NEW PLANEC ORDER</b>' . str_repeat(' • item details', 120);
+        $fullMessage = '<b>NEW PLANEC ORDER</b>'.str_repeat(' • item details', 120);
         $result = app(TelegramBotService::class)->sendPhotoWithDetails(
             self::INTERNAL_CHAT_ID,
             $fullMessage,
@@ -539,7 +542,7 @@ class TelegramNotificationTest extends TestCase
         $this->assertTrue($result['ok']);
         $this->assertEquals('102', $result['message_id']);
         Http::assertSent(function ($request) {
-            if (!str_contains($request->url(), '/sendPhoto')) {
+            if (! str_contains($request->url(), '/sendPhoto')) {
                 return false;
             }
             preg_match('/name="caption"(?:\r?\n[^\r\n]+)*\r?\n\r?\n(.*?)\r?\n--/s', $request->body(), $match);
@@ -556,7 +559,7 @@ class TelegramNotificationTest extends TestCase
 
     public function test_photo_failure_falls_back_to_full_text_message(): void
     {
-        $imagePath = dirname(__DIR__, 3) . '/Frontend/public/assets/catalog/fiber.jpg';
+        $imagePath = dirname(__DIR__, 3).'/Frontend/public/assets/catalog/fiber.jpg';
         $this->assertFileExists($imagePath);
 
         Http::fake([

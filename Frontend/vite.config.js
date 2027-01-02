@@ -346,7 +346,9 @@ async function handleTelegramGroupRoute(req, res, envMode) {
   }
 
   try {
-    const photoPaths = isVatRequest ? [] : resolveOrderPhotoPaths(validated.data.items || []);
+    const photoPaths = isVatRequest
+      ? []
+      : resolveOrderPhotoPaths([...(validated.data.items || []), ...(Array.isArray(body?.items) ? body.items : [])]);
     let result;
 
     if (photoPaths.length === 0) {
@@ -825,6 +827,12 @@ export default defineConfig(({ mode }) => {
     port: 3000,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
   },
   };
 });

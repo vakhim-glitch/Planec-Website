@@ -266,23 +266,31 @@ export const useCatalogStore = defineStore('catalog', () => {
 
   let healthCheckPromise = null;
 
-  async function ensureBackendChecked() {
-    if (backendOnline.value !== null) return backendOnline.value;
-    if (!healthCheckPromise) {
-      healthCheckPromise = healthApi
-        .check()
-        .then((health) => {
-          backendOnline.value = health?.status === 'ok';
-          return backendOnline.value;
-        })
-        .catch(() => {
-          backendOnline.value = false;
-          return false;
-        })
-        .finally(() => {
-          healthCheckPromise = null;
-        });
-    }
+  function markBackendOnline(online = true) {
+    backendOnline.value = Boolean(online);
+    if (online) lastSyncError.value = '';
+    return backendOnline.value;
+  }
+
+  async function ensureBackendChecked({ force = false } = {}) {
+    if (!force && backendOnline.value !== null) return backendOnline.value;
+    if (healthCheckPromise) return healthCheckPromise;
+
+    healthCheckPromise = healthApi
+      .check()
+      .then((health) => {
+        backendOnline.value = health?.status === 'ok';
+        if (backendOnline.value) lastSyncError.value = '';
+        return backendOnline.value;
+      })
+      .catch(() => {
+        backendOnline.value = false;
+        return false;
+      })
+      .finally(() => {
+        healthCheckPromise = null;
+      });
+
     return healthCheckPromise;
   }
 
@@ -1261,6 +1269,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     loadedFromApi,
     backendOnline,
     lastSyncError,
+    markBackendOnline,
     ensureBackendChecked,
     initializeCatalog,
     fetchProducts,

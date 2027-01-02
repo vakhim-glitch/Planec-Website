@@ -13,6 +13,7 @@ class ProfileController extends Controller
     public function show(Request $request): JsonResponse
     {
         $user = $request->user();
+
         return response()->json([
             'status' => 'success',
             'user' => [
@@ -61,7 +62,7 @@ class ProfileController extends Controller
                 Storage::disk('public')->delete(str_replace('/storage/', '', $user->profile_image));
             }
             $file = $request->file('profile_image');
-            $filename = 'avatar-' . $user->id . '-' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $filename = 'avatar-'.$user->id.'-'.Str::random(8).'.'.$file->getClientOriginalExtension();
             $path = $file->storeAs('avatars', $filename, 'public');
             $user->profile_image = Storage::url($path);
         }
@@ -78,7 +79,7 @@ class ProfileController extends Controller
             $user->address = $validated['address'] ?? '';
         }
         $tgUser = trim($validated['telegram_username'] ?? '');
-        $user->telegram_username = $tgUser ? (str_starts_with($tgUser, '@') ? $tgUser : '@' . $tgUser) : null;
+        $user->telegram_username = $tgUser ? (str_starts_with($tgUser, '@') ? $tgUser : '@'.$tgUser) : null;
         $user->telegram_phone = $validated['telegram_phone'] ?? $user->telegram_phone;
         $user->save();
 
@@ -98,7 +99,7 @@ class ProfileController extends Controller
             $passwordField => 'required|string|min:6|confirmed',
         ]);
 
-        if (!Hash::check($validated['current_password'], $user->password)) {
+        if (! Hash::check($validated['current_password'], $user->password)) {
             return response()->json(['message' => 'Current password does not match our records.'], 422);
         }
 
@@ -114,6 +115,7 @@ class ProfileController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()?->delete();
+
         return response()->json(['status' => 'success', 'message' => 'Logged out cleanly.']);
     }
 }
